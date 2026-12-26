@@ -34,8 +34,23 @@ jobs:
       - name: Build the preview app
         run: make preview
 
+      # The same as `make test`, but showing the result of the run and anything skipped
+      # or failed, which the quiet build hides
       - name: Test
-        run: make test
+        run: |
+          set -o pipefail
+          xcodebuild -project DigitalRainSaver.xcodeproj -derivedDataPath build \
+            -scheme DigitalRainTests -destination 'platform=macOS' test 2>&1 \
+            | tee test.log \
+            | grep -E "^✘|^✔ Test run|skipped|^\*\* TEST|^/.*error:"
+
+      - name: Keep the test log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log
+          path: test.log
+          if-no-files-found: ignore
 
       # Renders a frame without a window, as a check that the built app can draw at all
       - name: Render a snapshot
