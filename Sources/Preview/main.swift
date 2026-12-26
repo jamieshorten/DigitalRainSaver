@@ -5,6 +5,10 @@
 //
 //   DigitalRainPreview --snapshot out.png [--version trinity] [--frames 300] [--size 1600x1000]
 //                      [--json '{"effect":"pride","numColumns":60}']
+//
+// or measure how long the GPU takes to draw a frame, with the same options:
+//
+//   DigitalRainPreview --benchmark [--size 6016x3384] ...
 
 import AppKit
 import ImageIO
@@ -49,7 +53,8 @@ private func runSnapshot(arguments: [String]) -> Int32 {
 		return arguments[index + 1]
 	}
 
-	guard let path = value("--snapshot") else { return fail("--snapshot needs a file to write") }
+	let path = value("--snapshot")
+	guard path != nil || arguments.contains("--benchmark") else { return fail("--snapshot needs a file to write") }
 	var version = RainVersion.classic
 	if let name = value("--version") {
 		guard let named = RainVersion(rawValue: name) else {
@@ -93,6 +98,27 @@ private func runSnapshot(arguments: [String]) -> Int32 {
 		}
 	}
 
+	if arguments.contains("--benchmark") {
+		do {
+			// How long it takes to get the first frame out: building the shaders and
+			// loading the textures happens here
+			let start = CACurrentMediaTime()
+			let renderer = try RainRenderer(config: config)
+			_ = renderer.benchmark(width: 64, height: 40, frames: 1, warmUp: 0)
+			print(String(format: "%.1f ms to the first frame", (CACurrentMediaTime() - start) * 1000))
+			let again = CACurrentMediaTime()
+			_ = try RainRenderer(config: config).benchmark(width: 64, height: 40, frames: 1, warmUp: 0)
+			print(String(format: "%.1f ms to the first frame of a second renderer", (CACurrentMediaTime() - again) * 1000))
+			guard let milliseconds = renderer.benchmark(width: size[0], height: size[1], frames: frames) else {
+				return fail("Rendering failed")
+			}
+			print(String(format: "%.3f ms of GPU time per frame (%@, %dx%d, %d frames)", milliseconds, version.rawValue, size[0], size[1], frames))
+			return 0
+		} catch {
+			return fail("Could not start renderer: \(error)")
+		}
+	}
+
 	do {
 		let renderer = try RainRenderer(config: config)
 		guard let image = renderer.snapshot(width: size[0], height: size[1], frames: frames) else {
@@ -101,7 +127,7 @@ private func runSnapshot(arguments: [String]) -> Int32 {
 		guard renderer.resourceFailures.isEmpty else {
 			return fail("Rendering was incomplete: \(renderer.resourceFailures.joined(separator: "; "))")
 		}
-		let url = URL(fileURLWithPath: path)
+		let url = URL(fileURLWithPath: path ?? "")
 		guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
 			return fail("Could not write \(url.path)")
 		}
@@ -114,7 +140,7 @@ private func runSnapshot(arguments: [String]) -> Int32 {
 	}
 }
 
-if CommandLine.arguments.contains("--snapshot") {
+if CommandLine.arguments.contains("--snapshot") || CommandLine.arguments.contains("--benchmark") {
 	exit(runSnapshot(arguments: CommandLine.arguments))
 } else {
 	PreviewApp.main()

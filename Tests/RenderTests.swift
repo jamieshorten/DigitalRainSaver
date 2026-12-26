@@ -1,4 +1,5 @@
 import CoreGraphics
+import ImageIO
 import Foundation
 import Metal
 import Testing
@@ -135,6 +136,53 @@ struct RenderTests {
 			let resumed = try pixels(renderer.snapshot(width: RenderTests.width, height: RenderTests.height, frames: 90))
 			#expect(try resumed == render(config, frames: 90))
 		}
+	}
+
+	/// The debug view and a rain with no glow need fewer textures. Moving between those and
+	/// the usual picture must build what is missing.
+	@Test func texturesMadeOnDemandAppearWhenNeeded() throws {
+		let steps: [RainConfig] = [
+			config { $0.effect = .none },
+			.preset(.classic),
+			config { $0.bloomStrength = 0 },
+			config { $0.bloomSize = 0.9 },
+			config { $0.effect = .none; $0.useHalfFloat = true },
+			.preset(.trinity),
+		]
+		let renderer = try RainRenderer(config: steps[0])
+		for step in steps {
+			renderer.config = step
+			let changed = try pixels(renderer.snapshot(width: RenderTests.width, height: RenderTests.height, frames: 60))
+			#expect(try changed == render(step, frames: 60))
+		}
+	}
+
+	/// A picture chosen for the image effect is shown, rather than the built-in color wash.
+	@Test func chosenImageIsUsed() throws {
+		let url = FileManager.default.temporaryDirectory.appendingPathComponent("DigitalRainTests-\(UUID().uuidString).png")
+		defer { try? FileManager.default.removeItem(at: url) }
+		let context = try #require(CGContext(
+			data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
+			space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+		))
+		context.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
+		context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+		let image = try #require(context.makeImage())
+		let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+		CGImageDestinationAddImage(destination, image, nil)
+		#expect(CGImageDestinationFinalize(destination))
+
+		let wash = try render(config { $0.effect = .image })
+		let red = try render(config { $0.effect = .image; $0.backgroundImagePath = url.path })
+		#expect(red != wash)
+		// A red picture leaves no green or blue to speak of
+		var strongest: (red: UInt8, other: UInt8) = (0, 0)
+		for index in stride(from: 0, to: red.count, by: 4) {
+			strongest.red = max(strongest.red, red[index + 2])
+			strongest.other = max(strongest.other, red[index], red[index + 1])
+		}
+		#expect(strongest.red > 128)
+		#expect(strongest.other < 64)
 	}
 
 	// MARK: Values that used to crash, hang or go black

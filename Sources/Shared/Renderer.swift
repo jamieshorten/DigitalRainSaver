@@ -5,6 +5,7 @@
 import Foundation
 import Metal
 import MediaAccessibility
+import ImageIO
 import MetalKit
 import os
 import QuartzCore
@@ -145,6 +146,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	private var glintTexture: MTLTexture
 	private var paletteTexture: MTLTexture
 	private var stripeTexture: MTLTexture
+	private var appliedStripes: [RainColor] = []
 	private var backgroundTexture: MTLTexture
 	private var camera: CameraCapture?
 	private var cameraAspectRatio: Float = 1
@@ -262,6 +264,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		targetWidth = 0
 		targetHeight = 0
 		targetFormat = .invalid
+		targetBloomSize = -1
 		rainOutput = nil
 		bloomOutput = nil
 		effectOutput = nil
@@ -333,6 +336,42 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		)
 	}
 
+	/// Renders frames as fast as they will go into a target the size of a display, and
+	/// reports how long the GPU spent on each, in milliseconds. The resolution setting applies,
+	/// as it does when drawing to a view.
+	func benchmark(width: Int, height: Int, frames: Int, warmUp: Int = 30) -> Double? {
+		let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: width, height: height, mipmapped: false)
+		descriptor.usage = [.renderTarget]
+		descriptor.storageMode = .private
+		guard let target = device.makeTexture(descriptor: descriptor) else { return nil }
+		let renderWidth = Self.targetLength(Double(width) * config.resolution)
+		let renderHeight = Self.targetLength(Double(height) * config.resolution)
+
+		needsSimulationReset = true
+		var total = 0.0
+		var counted = 0
+		for frame in 0..<(warmUp + frames) {
+			autoreleasepool {
+				guard let commandBuffer = queue.makeCommandBuffer() else { return }
+				let output = encodeFrame(commandBuffer, width: renderWidth, height: renderHeight, now: Double(frame) / Double(Self.simulationFPS), forceRender: true)
+				if let output {
+					let pass = MTLRenderPassDescriptor()
+					pass.colorAttachments[0].texture = target
+					pass.colorAttachments[0].loadAction = .dontCare
+					pass.colorAttachments[0].storeAction = .store
+					present(commandBuffer, output, descriptor: pass, format: .bgra8Unorm)
+				}
+				commandBuffer.commit()
+				commandBuffer.waitUntilCompleted()
+				if frame >= warmUp {
+					total += commandBuffer.gpuEndTime - commandBuffer.gpuStartTime
+					counted += 1
+				}
+			}
+		}
+		return counted > 0 ? total / Double(counted) * 1000 : nil
+	}
+
 	/// The last step: scales the finished picture to the screen, through the CRT pass if it is on.
 	private func present(_ commandBuffer: MTLCommandBuffer, _ source: MTLTexture, descriptor: MTLRenderPassDescriptor, format: MTLPixelFormat) {
 		let crt = config.crt
@@ -375,7 +414,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		if needsSimulationReset {
 			resetSimulation(commandBuffer, now: now)
 		}
-		guard let effectState, let rainOutput, let effectOutput, introState.count == 2 else { return nil }
+		guard let effectState, let rainOutput, introState.count == 2 else { return nil }
 
 		// The original's frame limiter: the simulation runs every tick, rendering is throttled.
 		let frameInterval = 1 / max(config.fps, 1)
@@ -448,8 +487,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 
 		// Bloom
 		var bloom = blackTexture
-		let bloomEnabled = config.bloomSize > 0 && config.bloomStrength > 0
-		if bloomEnabled, let bloomOutput, highPassPyramid.count == Self.pyramidHeight,
+		if isBloomEnabled, let bloomOutput, highPassPyramid.count == Self.pyramidHeight,
 			let highPass = pipeline("highPassFragment", format: targetFormat),
 			let blur = pipeline("blurFragment", format: targetFormat),
 			let combine = pipeline("combineFragment", format: targetFormat)
@@ -490,7 +528,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 				extraTexture = blackTexture
 			}
 		}
-		guard let p = pipeline(fragment, format: targetFormat) else { return rainOutput }
+		guard let effectOutput, let p = pipeline(fragment, format: targetFormat) else { return rainOutput }
 		fullscreenPass(commandBuffer, target: effectOutput, pipeline: p, textures: [rainOutput, bloom, extraTexture], uniforms: &uniforms)
 		return effectOutput
 	}
@@ -662,7 +700,10 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		case .customStripes: stripes = c.stripeColors.isEmpty ? RainConfig.transPrideStripes : c.stripeColors.map(\.color)
 		default: stripes = RainConfig.transPrideStripes
 		}
-		stripeTexture = Self.makeTexture(device: device, colors: stripes) ?? blackTexture
+		if stripes != appliedStripes {
+			appliedStripes = stripes
+			stripeTexture = Self.makeTexture(device: device, colors: stripes) ?? blackTexture
+		}
 
 		if c.effect == .image, old?.effect != .image || old?.backgroundImagePath != c.backgroundImagePath {
 			backgroundTexture = loadBackground(path: c.backgroundImagePath)
@@ -706,9 +747,48 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		}
 	}
 
+	/// The longest side a background image is loaded at. Larger pictures are scaled down:
+	/// there is nothing to gain from more detail than a display has, and Metal refuses
+	/// textures beyond a certain size outright.
+	nonisolated static let maxBackgroundLength = 4096
+
+	/// Reads a picture the way a person expects to see it: turned the right way up (cameras
+	/// often store photos sideways, with a note saying how to rotate them) and no larger
+	/// than is useful.
+	nonisolated static func loadImage(at url: URL, maxLength: Int = maxBackgroundLength) -> CGImage? {
+		guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+		let options: [CFString: Any] = [
+			kCGImageSourceCreateThumbnailFromImageAlways: true,
+			kCGImageSourceCreateThumbnailWithTransform: true,
+			kCGImageSourceThumbnailMaxPixelSize: maxLength,
+			kCGImageSourceShouldCacheImmediately: true,
+		]
+		return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+	}
+
+	/// Copies a picture into a texture. The picture is drawn into a bitmap of a known layout
+	/// first, since pictures come in many layouts and the texture needs exactly one.
+	private func makeTexture(image: CGImage) -> MTLTexture? {
+		let width = image.width
+		let height = image.height
+		var pixels = [UInt8](repeating: 0, count: width * height * 4)
+		let drawn = pixels.withUnsafeMutableBytes { bytes -> Bool in
+			guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB), let context = CGContext(
+				data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+				space: colorSpace, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+			) else { return false }
+			context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+			return true
+		}
+		return drawn ? Self.makeTexture(device: device, rgba: pixels, width: width, height: height) : nil
+	}
+
 	private func loadBackground(path: String?) -> MTLTexture {
-		if let path, FileManager.default.fileExists(atPath: path), let texture = loadTexture(url: URL(fileURLWithPath: path)) {
-			return texture
+		if let path {
+			if let image = Self.loadImage(at: URL(fileURLWithPath: path)), let texture = makeTexture(image: image) {
+				return texture
+			}
+			Logger.rain.error("Could not load the background image \(URL(fileURLWithPath: path).lastPathComponent, privacy: .public)")
 		}
 		// No image chosen: a generated color wash stands in for the original's default picture.
 		let size = 256
@@ -814,34 +894,57 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		return device.makeTexture(descriptor: descriptor)
 	}
 
+	/// The glow is skipped when it would add nothing (and in the debug view, which doesn't show it).
+	private var isBloomEnabled: Bool {
+		config.bloomSize > 0 && config.bloomStrength > 0 && config.effect != .none
+	}
+
+	/// Makes the screen-sized textures that the current settings need, and lets go of the
+	/// ones they don't. Each is as large as the picture, so on a big display the ones a
+	/// setting leaves unused are worth tens of megabytes apiece.
 	private func ensureTargets(width: Int, height: Int) {
 		let format: MTLPixelFormat = config.useHalfFloat ? .rgba16Float : .rgba8Unorm
-		guard width != targetWidth || height != targetHeight || format != targetFormat || config.bloomSize != targetBloomSize else { return }
-		targetWidth = width
-		targetHeight = height
-		targetFormat = format
-		targetBloomSize = config.bloomSize
-
-		rainOutput = makeTarget(width: width, height: height, format: format)
-		bloomOutput = makeTarget(width: width, height: height, format: format)
-		effectOutput = makeTarget(width: width, height: height, format: format)
-
-		// A pyramid is just an array of textures, where each is half the width
-		// and half the height of the one below it. They can be lower resolution than the screen.
-		func makePyramid() -> [MTLTexture] {
-			(0..<Self.pyramidHeight).compactMap { level in
-				let scale = config.bloomSize / pow(2, Double(level))
-				return makeTarget(width: Int(Double(width) * scale), height: Int(Double(height) * scale), format: format)
-			}
+		if width != targetWidth || height != targetHeight || format != targetFormat {
+			targetWidth = width
+			targetHeight = height
+			targetFormat = format
+			rainOutput = makeTarget(width: width, height: height, format: format)
+			effectOutput = nil
+			bloomOutput = nil
+			targetBloomSize = -1
 		}
-		if config.bloomSize > 0 {
-			highPassPyramid = makePyramid()
-			hBlurPyramid = makePyramid()
-			vBlurPyramid = makePyramid()
-		} else {
+
+		// The debug view shows the rain as it is, before any color is applied
+		if config.effect == .none {
+			effectOutput = nil
+		} else if effectOutput == nil {
+			effectOutput = makeTarget(width: width, height: height, format: format)
+		}
+
+		guard isBloomEnabled else {
+			bloomOutput = nil
 			highPassPyramid = []
 			hBlurPyramid = []
 			vBlurPyramid = []
+			targetBloomSize = -1
+			return
+		}
+		if bloomOutput == nil {
+			bloomOutput = makeTarget(width: width, height: height, format: format)
+		}
+		if config.bloomSize != targetBloomSize {
+			targetBloomSize = config.bloomSize
+			// A pyramid is just an array of textures, where each is half the width
+			// and half the height of the one below it. They can be lower resolution than the screen.
+			func makePyramid() -> [MTLTexture] {
+				(0..<Self.pyramidHeight).compactMap { level in
+					let scale = config.bloomSize / pow(2, Double(level))
+					return makeTarget(width: Int(Double(width) * scale), height: Int(Double(height) * scale), format: format)
+				}
+			}
+			highPassPyramid = makePyramid()
+			hBlurPyramid = makePyramid()
+			vBlurPyramid = makePyramid()
 		}
 	}
 
