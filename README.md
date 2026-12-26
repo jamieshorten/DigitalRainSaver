@@ -116,6 +116,9 @@ compare against the original:
   --json '{"effect":"pride","numColumns":60}'
 ```
 
+With `--benchmark` in place of `--snapshot out.png` it instead reports how long the GPU takes
+to draw a frame at the given size, and how long the first frame takes to appear.
+
 ## Differences from the original
 
 - **Options are set in a panel, not a URL.** Each control corresponds to one of the original's

@@ -14,6 +14,7 @@
 		0E95A5EC111A18F5F97F27D0 /* gtarg_alientext_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 21F83CAFCB83F73E5A9DE70D /* gtarg_alientext_msdf.png */; };
 		0EC163C0168D589F038D805C /* neomatrixology_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2418B817CE8BAACD1F5615E1 /* neomatrixology_msdf.png */; };
 		0F2B574112916652B926D3E8 /* gtarg_alientext_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 21F83CAFCB83F73E5A9DE70D /* gtarg_alientext_msdf.png */; };
+		1410CA5D22611196B570C3C9 /* BackgroundImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF947423DB63B0AE5D786EEE /* BackgroundImageTests.swift */; };
 		14EADF6AAF773595E055B27D /* mesh.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A8C9671EC96DFF343E433F0 /* mesh.png */; };
 		1B74364AC57CF9D74886560F /* metal.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D79C916863DB687ADE2A3A3 /* metal.png */; };
 		2151A0E6AD5317A0203825EB /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 54BC69E54FF29A1532EC18FC /* MetalKit.framework */; };
@@ -157,6 +158,7 @@
 		DAA2DA149FC4AD763B2B0FAA /* huberfish_a_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = huberfish_a_msdf.png; sourceTree = "<group>"; };
 		DDE076799CBA1D41DA0713E0 /* resurrections_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = resurrections_msdf.png; sourceTree = "<group>"; };
 		EA5F94CA40969D425F6F6996 /* thumbnail.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = thumbnail.png; sourceTree = "<group>"; };
+		EF947423DB63B0AE5D786EEE /* BackgroundImageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundImageTests.swift; sourceTree = "<group>"; };
 		F3417960888A13A29B5CF8F0 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -196,6 +198,7 @@
 		0731A31A2BF1027D1F5531E9 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				EF947423DB63B0AE5D786EEE /* BackgroundImageTests.swift */,
 				811E7CD6987E3F42F2E173FB /* ConfigTests.swift */,
 				2E0A730981A70BA89F2BBC2A /* PaletteAndMathTests.swift */,
 				142FC17A2261B85398FE0F05 /* RainMetalViewTests.swift */,
@@ -502,6 +505,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1410CA5D22611196B570C3C9 /* BackgroundImageTests.swift in Sources */,
 				9F56AF42DF85890A64135227 /* CameraCapture.swift in Sources */,
 				662DFAAB2600E528DF04000A /* ConfigTests.swift in Sources */,
 				B19B6F631BD423D9EF50A579 /* PaletteAndMathTests.swift in Sources */,
