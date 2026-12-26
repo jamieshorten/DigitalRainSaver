@@ -7,7 +7,7 @@ PRODUCTS = build/Build/Products/Release
 SAVER = Digital Rain.saver
 INSTALL_DIR = $(HOME)/Library/Screen Savers
 
-.PHONY: saver preview run test install uninstall project clean
+.PHONY: saver preview run test install uninstall project clean hooks
 
 saver:
 	$(XCODEBUILD) -scheme DigitalRain -configuration Release build
@@ -37,3 +37,8 @@ project:
 
 clean:
 	rm -rf build
+
+# Checks commit messages as you write them (see CONTRIBUTING.md)
+hooks:
+	git config core.hooksPath .githooks
+	@echo "Commit messages will now be checked."

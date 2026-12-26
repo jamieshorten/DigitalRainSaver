@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 # A newer push to the same branch or pull request replaces a run still in progress
 concurrency:
@@ -14,6 +15,26 @@ permissions:
   contents: read
 
 jobs:
+  commit-messages:
+    name: Commit messages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Each commit the pull request adds, and its title (which names the merge)
+      - name: Check for Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          scripts/check-commit-message.sh --range "$BASE..$HEAD"
+          scripts/check-commit-message.sh "$TITLE"
+
   build-and-test:
     name: Build and test
     runs-on: macos-latest
