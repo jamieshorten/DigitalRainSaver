@@ -2,12 +2,13 @@
 
 import AppKit
 import MetalKit
+import os
 import SwiftUI
 
 /// A view that shows the digital rain. Used by the screen saver, the settings preview and the preview app.
 final class RainMetalView: MTKView {
 	private var renderer: RainRenderer?
-	private var occlusionObserver: NSObjectProtocol?
+	private let occlusionObservers = NotificationObservers()
 	/// Whether the window has said that none of it can be seen.
 	private var isOccluded = false
 
@@ -43,15 +44,9 @@ final class RainMetalView: MTKView {
 			self.renderer = renderer
 			delegate = renderer
 		} catch {
-			NSLog("Digital Rain: could not start renderer: %@", String(describing: error))
+			Logger.rain.error("Could not start renderer: \(error)")
 		}
 		updatePaused()
-	}
-
-	deinit {
-		if let occlusionObserver {
-			NotificationCenter.default.removeObserver(occlusionObserver)
-		}
 	}
 
 	@available(*, unavailable)
@@ -70,17 +65,14 @@ final class RainMetalView: MTKView {
 
 	override func viewDidMoveToWindow() {
 		super.viewDidMoveToWindow()
-		if let occlusionObserver {
-			NotificationCenter.default.removeObserver(occlusionObserver)
-			self.occlusionObserver = nil
-		}
+		occlusionObservers.removeAll()
 		// Until a window says otherwise, assume it can be seen. Some windows (those of the
 		// process that hosts screen savers among them) never report, and drawing needlessly
 		// is a far smaller fault than showing a black rectangle.
 		isOccluded = false
 		if let window {
-			occlusionObserver = NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main) { [weak self] notification in
-				guard let self, let window = notification.object as? NSWindow else { return }
+			occlusionObservers.add(NSWindow.didChangeOcclusionStateNotification, object: window) { [weak self, weak window] in
+				guard let self, let window, window === self.window else { return }
 				self.isOccluded = !window.occlusionState.contains(.visible)
 				self.updatePaused()
 			}

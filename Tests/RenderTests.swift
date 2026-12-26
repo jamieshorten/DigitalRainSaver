@@ -8,6 +8,7 @@ import Testing
 /// None of them compare against stored pictures: the shaders' pseudo-random functions do not
 /// give the same results on every GPU, so a stored picture would only match the machine that
 /// made it. Instead they compare one render against another made in the same run.
+@MainActor
 @Suite(.serialized, .enabled(if: MTLCreateSystemDefaultDevice() != nil, "needs a Metal device"))
 struct RenderTests {
 	private static let width = 320

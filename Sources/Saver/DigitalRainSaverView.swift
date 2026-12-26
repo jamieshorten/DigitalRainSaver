@@ -6,16 +6,16 @@ import os
 import ScreenSaver
 import SwiftUI
 
-private let log = Logger(subsystem: "com.jamieshorten.DigitalRainSaver", category: "lifecycle")
+private let log = Logger.lifecycle
 
 @objc(DigitalRainSaverView)
 final class DigitalRainSaverView: ScreenSaverView {
-	private var rainView: RainMetalView?
-	private var observers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
-	private var occlusionObserver: NSObjectProtocol?
+	private let rainView: RainMetalView
+	private let observers = NotificationObservers()
+	private let occlusionObservers = NotificationObservers()
 
 	/// Set when a full-screen run has ended. See `updateRendering()`.
-	private var suspended = false
+	private var isSuspended = false
 
 	/// Whether this view was covering a display when that could last be worked out.
 	private var wasFullScreen = false
@@ -29,54 +29,39 @@ final class DigitalRainSaverView: ScreenSaverView {
 	}
 
 	override init?(frame: NSRect, isPreview: Bool) {
+		rainView = RainMetalView(frame: NSRect(origin: .zero, size: frame.size), config: RainSettings.load(from: Self.defaults))
 		super.init(frame: frame, isPreview: isPreview)
 		wantsLayer = true
 		layer?.backgroundColor = NSColor.black.cgColor
 
-		let rainView = RainMetalView(frame: bounds, config: RainSettings.load(from: DigitalRainSaverView.defaults))
 		rainView.autoresizingMask = [.width, .height]
 		addSubview(rainView)
-		self.rainView = rainView
 		log.notice("init isPreview=\(isPreview, privacy: .public) size=\(Int(frame.width), privacy: .public)x\(Int(frame.height), privacy: .public)")
 
 		// Pick up changes made in the options sheet. It may belong to another process (the
 		// small preview in System Settings and the full-screen saver have separate hosts),
 		// so listen for the announcement that crosses processes as well as the local one.
-		let settingsSaved: @Sendable (Notification) -> Void = { [weak self] _ in
-			MainActor.assumeIsolated {
+		for (name, center) in [
+			(RainSettings.didSaveNotification, NotificationCenter.default),
+			(RainSettings.didSaveDistributedNotification, DistributedNotificationCenter.default()),
+		] {
+			observers.add(name, from: center) { [weak self] in
 				log.notice("settings saved")
 				self?.reloadConfig()
 			}
 		}
-		observe(NotificationCenter.default, RainSettings.didSaveNotification, settingsSaved)
-		observe(DistributedNotificationCenter.default(), RainSettings.didSaveDistributedNotification, settingsSaved)
 
 		// Recent versions of macOS don't reliably call stopAnimation() when the screen saver is
 		// dismissed, and keep the view alive afterwards. Stop rendering explicitly, so that no
 		// GPU work continues in the background.
-		observe(DistributedNotificationCenter.default(), Notification.Name("com.apple.screensaver.willstop")) { [weak self] _ in
-			MainActor.assumeIsolated {
-				self?.screenSaverStopped(reason: "willstop")
-			}
+		observers.add(Notification.Name("com.apple.screensaver.willstop"), from: DistributedNotificationCenter.default()) { [weak self] in
+			self?.screenSaverStopped(reason: "willstop")
 		}
 	}
 
 	@available(*, unavailable)
 	required init?(coder: NSCoder) {
 		fatalError("init(coder:) has not been implemented")
-	}
-
-	deinit {
-		for observer in observers {
-			observer.center.removeObserver(observer.token)
-		}
-		if let occlusionObserver {
-			NotificationCenter.default.removeObserver(occlusionObserver)
-		}
-	}
-
-	private func observe(_ center: NotificationCenter, _ name: Notification.Name, _ handler: @escaping @Sendable (Notification) -> Void) {
-		observers.append((center, center.addObserver(forName: name, object: nil, queue: .main, using: handler)))
 	}
 
 	// MARK: - Deciding when to render
@@ -100,8 +85,7 @@ final class DigitalRainSaverView: ScreenSaverView {
 	/// that has ended, because macOS keeps those views around afterwards; they stay suspended
 	/// until they are started or shown again.
 	private func updateRendering() {
-		guard let rainView else { return }
-		let shouldRender = !suspended
+		let shouldRender = !isSuspended
 		guard shouldRender != rainView.isRenderingEnabled else { return }
 		log.notice("rendering=\(shouldRender, privacy: .public) fullScreen=\(self.isFullScreen, privacy: .public)")
 		rainView.isRenderingEnabled = shouldRender
@@ -116,61 +100,59 @@ final class DigitalRainSaverView: ScreenSaverView {
 		let fullScreen = isFullScreen
 		log.notice("\(reason, privacy: .public) fullScreen=\(fullScreen, privacy: .public)")
 		if fullScreen {
-			suspended = true
+			isSuspended = true
 		}
 		updateRendering()
 	}
 
 	private func reloadConfig() {
-		rainView?.config = RainSettings.load(from: DigitalRainSaverView.defaults)
+		rainView.config = RainSettings.load(from: Self.defaults)
 	}
 
 	override func viewDidMoveToWindow() {
 		super.viewDidMoveToWindow()
 		log.notice("moved to window=\(self.window != nil, privacy: .public)")
-		if let occlusionObserver {
-			NotificationCenter.default.removeObserver(occlusionObserver)
-			self.occlusionObserver = nil
-		}
+		occlusionObservers.removeAll()
 		if let window {
 			// Being hidden ends a full-screen run, and being shown again ends a suspension
-			occlusionObserver = NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main) { [weak self] _ in
-				MainActor.assumeIsolated {
-					guard let self, let window = self.window else { return }
-					let visible = window.occlusionState.contains(.visible)
-					log.notice("window visible=\(visible, privacy: .public)")
-					if !visible {
-						// A full-screen saver that can no longer be seen has ended, whether
-						// or not macOS goes on to say so
-						if !self.suspended {
-							self.screenSaverStopped(reason: "hidden")
-						}
-						return
-					}
-					guard self.suspended else { return }
-					self.suspended = false
-					self.reloadConfig()
-					self.rainView?.restart()
-					self.updateRendering()
-				}
+			occlusionObservers.add(NSWindow.didChangeOcclusionStateNotification, object: window) { [weak self] in
+				self?.windowVisibilityChanged()
 			}
-			suspended = false
+			isSuspended = false
 			reloadConfig()
 			_ = isFullScreen
 		}
 		updateRendering()
 	}
 
+	private func windowVisibilityChanged() {
+		guard let window else { return }
+		let visible = window.occlusionState.contains(.visible)
+		log.notice("window visible=\(visible, privacy: .public)")
+		if !visible {
+			// A full-screen saver that can no longer be seen has ended, whether or not macOS
+			// goes on to say so
+			if !isSuspended {
+				screenSaverStopped(reason: "hidden")
+			}
+		} else if isSuspended {
+			isSuspended = false
+			reloadConfig()
+			rainView.restart()
+			updateRendering()
+		}
+	}
+
 	override func startAnimation() {
 		super.startAnimation()
 		// This call can arrive seconds after the view is already on screen and drawing;
 		// only begin again from the start if it wasn't.
-		let wasRendering = rainView?.isPaused == false
+		let wasRendering = !rainView.isPaused
 		log.notice("startAnimation wasRendering=\(wasRendering, privacy: .public) fullScreen=\(self.isFullScreen, privacy: .public)")
-		suspended = false
+		isSuspended = false
 		reloadConfig()
 		if !wasRendering {
-			rainView?.restart()
+			rainView.restart()
 		}
 		updateRendering()
 	}
@@ -191,7 +173,7 @@ final class DigitalRainSaverView: ScreenSaverView {
 	override var hasConfigureSheet: Bool { true }
 
 	override var configureSheet: NSWindow? {
-		SettingsSheetController(defaults: DigitalRainSaverView.defaults).window
+		SettingsSheetController(defaults: Self.defaults).window
 	}
 }
 
@@ -204,7 +186,7 @@ final class DigitalRainSaverView: ScreenSaverView {
 final class SettingsSheetController {
 	let window: NSWindow
 	private let settings: RainSettings
-	private static var ownerKey: UInt8 = 0
+	private nonisolated(unsafe) static var ownerKey: UInt8 = 0
 
 	init(defaults: UserDefaults) {
 		settings = RainSettings(defaults: defaults)
@@ -219,7 +201,7 @@ final class SettingsSheetController {
 			onCancel: { [weak self] in self?.close(saving: false) },
 			onDone: { [weak self] in self?.close(saving: true) }
 		))
-		objc_setAssociatedObject(window, &SettingsSheetController.ownerKey, self, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+		objc_setAssociatedObject(window, &Self.ownerKey, self, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 	}
 
 	private func close(saving: Bool) {
@@ -245,7 +227,7 @@ final class SettingsSheetController {
 		let window = window
 		DispatchQueue.main.async {
 			window.contentView = nil
-			objc_setAssociatedObject(window, &SettingsSheetController.ownerKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+			objc_setAssociatedObject(window, &Self.ownerKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 		}
 	}
 }

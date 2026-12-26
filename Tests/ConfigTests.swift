@@ -164,7 +164,7 @@ import Testing
 		        "mask":0.3,"aberration":0.3,"vignette":0.4,"flicker":0.1}}
 		"""#
 		let config = try decode(saved)
-		#expect(config.version == .operator_)
+		#expect(config.version == .operator)
 		#expect(config.numColumns == 108)
 		#expect(config.cycleFrameSkip == 8)
 		#expect(config.effect == .customStripes)

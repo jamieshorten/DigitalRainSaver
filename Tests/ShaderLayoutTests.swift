@@ -18,8 +18,8 @@ struct ShaderLayoutTests {
 		let device = try #require(MTLCreateSystemDefaultDevice())
 		let library = try device.makeDefaultLibrary(bundle: Bundle(for: RainRenderer.self))
 		let descriptor = MTLRenderPipelineDescriptor()
-		descriptor.vertexFunction = try #require(library.makeFunction(name: vertex))
-		descriptor.fragmentFunction = try #require(library.makeFunction(name: fragment))
+		descriptor.vertexFunction = library.makeFunction(name: vertex)
+		descriptor.fragmentFunction = library.makeFunction(name: fragment)
 		descriptor.colorAttachments[0].pixelFormat = .rgba8Unorm
 		var reflection: MTLRenderPipelineReflection?
 		_ = try device.makeRenderPipelineState(descriptor: descriptor, options: [.bindingInfo, .bufferTypeInfo], reflection: &reflection)

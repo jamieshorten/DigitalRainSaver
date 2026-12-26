@@ -81,9 +81,9 @@ import Testing
 		settings.config.backgroundImagePath = "/tmp/picture.png"
 		settings.config.numColumns = 17
 
-		settings.apply(version: .operator_)
+		settings.apply(version: .operator)
 
-		var expected = RainConfig.preset(.operator_)
+		var expected = RainConfig.preset(.operator)
 		expected.crt = settings.config.crt
 		expected.backgroundImagePath = "/tmp/picture.png"
 		#expect(settings.config == expected)
@@ -116,8 +116,8 @@ import Testing
 
 	@Test func otherColorModesMakeTheCursorWhite() throws {
 		let settings = try Sandbox().settings()
-		settings.apply(version: .operator_)
-		let preset = RainConfig.preset(.operator_)
+		settings.apply(version: .operator)
+		let preset = RainConfig.preset(.operator)
 
 		settings.apply(effect: .pride)
 		#expect(settings.config.effect == .pride)
