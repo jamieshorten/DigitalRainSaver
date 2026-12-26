@@ -105,6 +105,7 @@
 		F3F468757406FC191F935E7B /* LICENSE-Rezmason-matrix.txt in Resources */ = {isa = PBXBuildFile; fileRef = 688F0FD3C2E326CC206EC912 /* LICENSE-Rezmason-matrix.txt */; };
 		F4FA1D037481FDA4A6CC7DE4 /* thumbnail@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 3647374A897D133B1D0FE2BA /* thumbnail@2x.png */; };
 		F98EB63B34797E8FF6CD1998 /* huberfish_d_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 502044D6FE81DAA946781B9B /* huberfish_d_msdf.png */; };
+		FB595F2D135F03B0D43424D7 /* Preview.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7C1B7501FA2D62EAB671FBBE /* Preview.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -147,6 +148,7 @@
 		76B597736DA9990AA83508D4 /* RainMetalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainMetalView.swift; sourceTree = "<group>"; };
 		7926CF69B198569CACA37F11 /* DigitalRainPreview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DigitalRainPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A38560EADE7A31264B5BF46 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		7C1B7501FA2D62EAB671FBBE /* Preview.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Preview.xcassets; sourceTree = "<group>"; };
 		7C918FC845DB46A08284E7C7 /* DigitalRainTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitalRainTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7F0BA6A6DB4092689FE9CE47 /* RainConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainConfig.swift; sourceTree = "<group>"; };
 		811E7CD6987E3F42F2E173FB /* ConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigTests.swift; sourceTree = "<group>"; };
@@ -273,6 +275,7 @@
 		87A838D0347B3B19993E0F89 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				7C1B7501FA2D62EAB671FBBE /* Preview.xcassets */,
 				35AED41C51EEE0549C82CCF1 /* Assets */,
 			);
 			path = Resources;
@@ -459,6 +462,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B3535EE7833C76CE1ED77955 /* LICENSE-Rezmason-matrix.txt in Resources */,
+				FB595F2D135F03B0D43424D7 /* Preview.xcassets in Resources */,
 				64BBDF40CF3895724967F7BF /* coptic_msdf.png in Resources */,
 				AA41C27D6E26EA0FEE1A2211 /* gothic_msdf.png in Resources */,
 				0142722EF98EC94A9751E8BB /* gtarg_alientext_msdf.png in Resources */,

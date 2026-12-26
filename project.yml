@@ -54,11 +54,13 @@ targets:
       - Sources/Preview
       - path: Resources/Assets
         buildPhase: resources
+      - path: Resources/Preview.xcassets
     settings:
       base:
         PRODUCT_NAME: Digital Rain Preview
         PRODUCT_MODULE_NAME: DigitalRainPreview
         PRODUCT_BUNDLE_IDENTIFIER: com.jamieshorten.DigitalRainPreview
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
         ENABLE_HARDENED_RUNTIME: NO
     info:

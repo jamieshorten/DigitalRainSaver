@@ -7,7 +7,7 @@ PRODUCTS = build/Build/Products/Release
 SAVER = Digital Rain.saver
 INSTALL_DIR = $(HOME)/Library/Screen Savers
 
-.PHONY: saver preview run test install uninstall project clean hooks
+.PHONY: saver preview run test install uninstall project clean hooks icon
 
 saver:
 	$(XCODEBUILD) -scheme DigitalRain -configuration Release build
@@ -42,3 +42,11 @@ clean:
 hooks:
 	git config core.hooksPath .githooks
 	@echo "Commit messages will now be checked."
+
+# Redraws the preview app's icon from the rain itself. Change the options below (or the
+# frame count, for a different moment) to get a different icon.
+icon: preview
+	"$(PRODUCTS)/Digital Rain Preview.app/Contents/MacOS/Digital Rain Preview" \
+		--snapshot build/icon-rain.png --frames 420 --size 824x824 \
+		--json '{"numColumns":11,"bloomStrength":0.9,"resolution":1}'
+	swift scripts/make-icon.swift build/icon-rain.png Resources/Preview.xcassets/AppIcon.appiconset
