@@ -1,0 +1,75 @@
+# XcodeGen project definition. Regenerate the Xcode project with `xcodegen generate`.
+name: DigitalRainSaver
+options:
+  bundleIdPrefix: com.jamieshorten
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    MTL_FAST_MATH: YES
+targets:
+  # The screen saver bundle
+  DigitalRain:
+    type: bundle
+    platform: macOS
+    sources:
+      - Sources/Shared
+      - Sources/Saver
+      - path: Resources/Assets
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Digital Rain
+        PRODUCT_MODULE_NAME: DigitalRain
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamieshorten.DigitalRainSaver
+        WRAPPER_EXTENSION: saver
+        COMBINE_HIDPI_IMAGES: NO # ship thumbnail.png and thumbnail@2x.png as they are
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: Sources/Saver/Info.plist
+      properties:
+        CFBundleDisplayName: Digital Rain
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSPrincipalClass: DigitalRainSaverView
+        NSHumanReadableCopyright: "Based on matrix by Rezmason (MIT License). AI-generated Metal conversion."
+    dependencies:
+      - sdk: ScreenSaver.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+
+  # A windowed app for trying the rain and its settings without installing the saver
+  DigitalRainPreview:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/Shared
+      - Sources/Preview
+      - path: Resources/Assets
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Digital Rain Preview
+        PRODUCT_MODULE_NAME: DigitalRainPreview
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamieshorten.DigitalRainPreview
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: NO
+    info:
+      path: Sources/Preview/Info.plist
+      properties:
+        CFBundleDisplayName: Digital Rain Preview
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.entertainment
+        NSCameraUsageDescription: The mirror effect blends the digital rain with your camera's picture.
+        NSHumanReadableCopyright: "Based on matrix by Rezmason (MIT License). AI-generated Metal conversion."
+    dependencies:
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework

@@ -3,150 +3,426 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		7D5CA3C529AEA39B00304A75 /* matrix in Resources */ = {isa = PBXBuildFile; fileRef = 7D5CA3C429AEA39B00304A75 /* matrix */; };
-		7D5CA3C729AEA4CB00304A75 /* DigitalRainSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D5CA3C629AEA4CB00304A75 /* DigitalRainSaver.swift */; };
+		0142722EF98EC94A9751E8BB /* gtarg_alientext_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 21F83CAFCB83F73E5A9DE70D /* gtarg_alientext_msdf.png */; };
+		0EC163C0168D589F038D805C /* neomatrixology_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2418B817CE8BAACD1F5615E1 /* neomatrixology_msdf.png */; };
+		0F2B574112916652B926D3E8 /* gtarg_alientext_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 21F83CAFCB83F73E5A9DE70D /* gtarg_alientext_msdf.png */; };
+		1B74364AC57CF9D74886560F /* metal.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D79C916863DB687ADE2A3A3 /* metal.png */; };
+		2151A0E6AD5317A0203825EB /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 54BC69E54FF29A1532EC18FC /* MetalKit.framework */; };
+		253777C14A56CA86A2700575 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AC9186B2BB5FC6D5EF56B796 /* Metal.framework */; };
+		260610384FA931583F58F34B /* huberfish_a_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = DAA2DA149FC4AD763B2B0FAA /* huberfish_a_msdf.png */; };
+		26089AE8BE42D47EEB843471 /* RainConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F0BA6A6DB4092689FE9CE47 /* RainConfig.swift */; };
+		2931BCCCDFB64C88D8B38684 /* resurrections_glint_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 6209DE14BBCDE07C5D30C0B3 /* resurrections_glint_msdf.png */; };
+		2A8DE4DD6C28603FF945859D /* resurrections_glint_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 6209DE14BBCDE07C5D30C0B3 /* resurrections_glint_msdf.png */; };
+		31C4F69FBCAA17B713406196 /* neomatrixology_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2418B817CE8BAACD1F5615E1 /* neomatrixology_msdf.png */; };
+		32F29AFF09D90009C7578179 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 54BC69E54FF29A1532EC18FC /* MetalKit.framework */; };
+		38B4F73C7BF53568DD4B3331 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = EA5F94CA40969D425F6F6996 /* thumbnail.png */; };
+		3F394E28BB2F07D5AFBDB3E3 /* gtarg_tenretniolleh_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */; };
+		508D65D43F4510C99FD6B644 /* thumbnail@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 3647374A897D133B1D0FE2BA /* thumbnail@2x.png */; };
+		50CD2FD3D66E464D4C73D505 /* resurrections_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = DDE076799CBA1D41DA0713E0 /* resurrections_msdf.png */; };
+		53AE8110585B7A176E6D09FC /* DigitalRainSaverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3133F2CF832094A8A18E0ABB /* DigitalRainSaverView.swift */; };
+		547C5653A6E3268C8EE92F6D /* RainConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F0BA6A6DB4092689FE9CE47 /* RainConfig.swift */; };
+		57D817B8644FDFE1FE85B850 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = F3417960888A13A29B5CF8F0 /* Shaders.metal */; };
+		64BBDF40CF3895724967F7BF /* coptic_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 0650C4E7AA59F789388E6177 /* coptic_msdf.png */; };
+		690D4604B74EB964E0A370C5 /* pixel_grid.png in Resources */ = {isa = PBXBuildFile; fileRef = 393FB835AE0AAF1A472139A4 /* pixel_grid.png */; };
+		69E2DF2F96AC15AF22E5D5CB /* RainSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE25354CDC993C9AF7ABFCBF /* RainSettings.swift */; };
+		6CC0ED1A5AA645BF708ED4E9 /* megacity_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 1C1847018F765A7531B6095E /* megacity_msdf.png */; };
+		7AA7E5B5C07B180E5E658B85 /* RainMetalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B597736DA9990AA83508D4 /* RainMetalView.swift */; };
+		7BBD0B04AA0C3A3050132EBF /* ScreenSaver.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3431510A00D91E6489AC42CF /* ScreenSaver.framework */; };
+		88CE211A80AD646E561D009F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A38560EADE7A31264B5BF46 /* SettingsView.swift */; };
+		92D8E7FE08C5FC4559830A92 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A38560EADE7A31264B5BF46 /* SettingsView.swift */; };
+		973D1D7377FEC1720B39F2F9 /* gothic_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 40149695C50638BED38E1575 /* gothic_msdf.png */; };
+		9842D3FB0AA36DC4AA40D895 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = EA5F94CA40969D425F6F6996 /* thumbnail.png */; };
+		9A23678E482BD5CB4C1AAD36 /* matrixcode_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D1A02343C0EF95B74FF5B90 /* matrixcode_msdf.png */; };
+		9B9F46DADCAF0AA9D44335CD /* matrixcode_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D1A02343C0EF95B74FF5B90 /* matrixcode_msdf.png */; };
+		9C820B028B9D1F3F40377983 /* sand.png in Resources */ = {isa = PBXBuildFile; fileRef = 3D47F65ACF96BBCFE42CBE9C /* sand.png */; };
+		9F857043A78F924AE0E53086 /* pixel_grid.png in Resources */ = {isa = PBXBuildFile; fileRef = 393FB835AE0AAF1A472139A4 /* pixel_grid.png */; };
+		A85AC4DC2F1C2C5258F09BA5 /* mesh.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A8C9671EC96DFF343E433F0 /* mesh.png */; };
+		AA41C27D6E26EA0FEE1A2211 /* gothic_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 40149695C50638BED38E1575 /* gothic_msdf.png */; };
+		AC7F82F667D65132D3D7D855 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C865C8BBEFA358C40EBADA7 /* main.swift */; };
+		B3535EE7833C76CE1ED77955 /* LICENSE-Rezmason-matrix.txt in Resources */ = {isa = PBXBuildFile; fileRef = 688F0FD3C2E326CC206EC912 /* LICENSE-Rezmason-matrix.txt */; };
+		B382D19CE76700ADE710636D /* RainSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE25354CDC993C9AF7ABFCBF /* RainSettings.swift */; };
+		B38B1FE7FB6563C0B5C0AA13 /* mesh.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A8C9671EC96DFF343E433F0 /* mesh.png */; };
+		B81EA2CAA7D37A617479DC5C /* CameraCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8E3E749D96FBD2CACBBFB67 /* CameraCapture.swift */; };
+		BA48B2245C8BA9AFA60A6ECC /* metal.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D79C916863DB687ADE2A3A3 /* metal.png */; };
+		C07A901C2B37B9972FA2A4CC /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371D8D9BA91293D34AFDF021 /* Renderer.swift */; };
+		C1E1536372F98B20719D72E6 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371D8D9BA91293D34AFDF021 /* Renderer.swift */; };
+		C6CEFEB9FB3D85A8D6B45E02 /* sand.png in Resources */ = {isa = PBXBuildFile; fileRef = 3D47F65ACF96BBCFE42CBE9C /* sand.png */; };
+		CCD2BAC00DF4BDA6ECD1C2E5 /* resurrections_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = DDE076799CBA1D41DA0713E0 /* resurrections_msdf.png */; };
+		D5B7F499634AA62BA0BA2685 /* huberfish_d_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 502044D6FE81DAA946781B9B /* huberfish_d_msdf.png */; };
+		D6441E47A138628F232AFF97 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AC9186B2BB5FC6D5EF56B796 /* Metal.framework */; };
+		D858D0DDF99276CA331A7F1B /* huberfish_a_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = DAA2DA149FC4AD763B2B0FAA /* huberfish_a_msdf.png */; };
+		DEC70AE56F580759289CDE32 /* RainMetalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B597736DA9990AA83508D4 /* RainMetalView.swift */; };
+		E6D94591A072D2E745BEA7BD /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = F3417960888A13A29B5CF8F0 /* Shaders.metal */; };
+		E9A0D5F1BE1106E6D2B7BE91 /* gtarg_tenretniolleh_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */; };
+		EC303BBB5AED46FA8133C9BF /* coptic_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 0650C4E7AA59F789388E6177 /* coptic_msdf.png */; };
+		EF2CD3687FFF92A316DAC967 /* CameraCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8E3E749D96FBD2CACBBFB67 /* CameraCapture.swift */; };
+		F2BADB8DD1BC34F8AA5E6A50 /* megacity_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 1C1847018F765A7531B6095E /* megacity_msdf.png */; };
+		F3F468757406FC191F935E7B /* LICENSE-Rezmason-matrix.txt in Resources */ = {isa = PBXBuildFile; fileRef = 688F0FD3C2E326CC206EC912 /* LICENSE-Rezmason-matrix.txt */; };
+		F4FA1D037481FDA4A6CC7DE4 /* thumbnail@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 3647374A897D133B1D0FE2BA /* thumbnail@2x.png */; };
+		F98EB63B34797E8FF6CD1998 /* huberfish_d_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 502044D6FE81DAA946781B9B /* huberfish_d_msdf.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		7D5CA3B829AEA23F00304A75 /* DigitalRainSaver.saver */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitalRainSaver.saver; sourceTree = BUILT_PRODUCTS_DIR; };
-		7D5CA3C429AEA39B00304A75 /* matrix */ = {isa = PBXFileReference; lastKnownFileType = folder; path = matrix; sourceTree = "<group>"; };
-		7D5CA3C629AEA4CB00304A75 /* DigitalRainSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigitalRainSaver.swift; sourceTree = "<group>"; };
+		0650C4E7AA59F789388E6177 /* coptic_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = coptic_msdf.png; sourceTree = "<group>"; };
+		0D79C916863DB687ADE2A3A3 /* metal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = metal.png; sourceTree = "<group>"; };
+		1C1847018F765A7531B6095E /* megacity_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = megacity_msdf.png; sourceTree = "<group>"; };
+		21F83CAFCB83F73E5A9DE70D /* gtarg_alientext_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gtarg_alientext_msdf.png; sourceTree = "<group>"; };
+		2418B817CE8BAACD1F5615E1 /* neomatrixology_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neomatrixology_msdf.png; sourceTree = "<group>"; };
+		2D1A02343C0EF95B74FF5B90 /* matrixcode_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = matrixcode_msdf.png; sourceTree = "<group>"; };
+		3133F2CF832094A8A18E0ABB /* DigitalRainSaverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigitalRainSaverView.swift; sourceTree = "<group>"; };
+		3431510A00D91E6489AC42CF /* ScreenSaver.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ScreenSaver.framework; path = System/Library/Frameworks/ScreenSaver.framework; sourceTree = SDKROOT; };
+		3647374A897D133B1D0FE2BA /* thumbnail@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "thumbnail@2x.png"; sourceTree = "<group>"; };
+		371D8D9BA91293D34AFDF021 /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
+		393FB835AE0AAF1A472139A4 /* pixel_grid.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = pixel_grid.png; sourceTree = "<group>"; };
+		39A396D2F89F590EC24BB949 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3A8C9671EC96DFF343E433F0 /* mesh.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = mesh.png; sourceTree = "<group>"; };
+		3D47F65ACF96BBCFE42CBE9C /* sand.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = sand.png; sourceTree = "<group>"; };
+		40149695C50638BED38E1575 /* gothic_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gothic_msdf.png; sourceTree = "<group>"; };
+		502044D6FE81DAA946781B9B /* huberfish_d_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = huberfish_d_msdf.png; sourceTree = "<group>"; };
+		54BC69E54FF29A1532EC18FC /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		5DCDBFA5E51239281D9547CB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6209DE14BBCDE07C5D30C0B3 /* resurrections_glint_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = resurrections_glint_msdf.png; sourceTree = "<group>"; };
+		688F0FD3C2E326CC206EC912 /* LICENSE-Rezmason-matrix.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-Rezmason-matrix.txt"; sourceTree = "<group>"; };
+		6C865C8BBEFA358C40EBADA7 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		76B597736DA9990AA83508D4 /* RainMetalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainMetalView.swift; sourceTree = "<group>"; };
+		7926CF69B198569CACA37F11 /* DigitalRainPreview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DigitalRainPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A38560EADE7A31264B5BF46 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		7F0BA6A6DB4092689FE9CE47 /* RainConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainConfig.swift; sourceTree = "<group>"; };
+		918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gtarg_tenretniolleh_msdf.png; sourceTree = "<group>"; };
+		A57E31F5D6A44EB011B1BBE7 /* DigitalRain.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitalRain.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC9186B2BB5FC6D5EF56B796 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		BE25354CDC993C9AF7ABFCBF /* RainSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainSettings.swift; sourceTree = "<group>"; };
+		C8E3E749D96FBD2CACBBFB67 /* CameraCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCapture.swift; sourceTree = "<group>"; };
+		DAA2DA149FC4AD763B2B0FAA /* huberfish_a_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = huberfish_a_msdf.png; sourceTree = "<group>"; };
+		DDE076799CBA1D41DA0713E0 /* resurrections_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = resurrections_msdf.png; sourceTree = "<group>"; };
+		EA5F94CA40969D425F6F6996 /* thumbnail.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = thumbnail.png; sourceTree = "<group>"; };
+		F3417960888A13A29B5CF8F0 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		7D5CA3B529AEA23F00304A75 /* Frameworks */ = {
+		09973C3FEDB7B68F8ADB33FE /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D6441E47A138628F232AFF97 /* Metal.framework in Frameworks */,
+				32F29AFF09D90009C7578179 /* MetalKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E6ADFBB3B156AA3B57A9C2B4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7BBD0B04AA0C3A3050132EBF /* ScreenSaver.framework in Frameworks */,
+				253777C14A56CA86A2700575 /* Metal.framework in Frameworks */,
+				2151A0E6AD5317A0203825EB /* MetalKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		7D5CA3AE29AEA23F00304A75 = {
+		24D453A59C3AEA04DA219564 = {
 			isa = PBXGroup;
 			children = (
-				7D5CA3C429AEA39B00304A75 /* matrix */,
-				7D5CA3BA29AEA23F00304A75 /* DigitalRainSaver */,
-				7D5CA3B929AEA23F00304A75 /* Products */,
+				87A838D0347B3B19993E0F89 /* Resources */,
+				D24AC786F6BDBF505E7135F5 /* Sources */,
+				8CE971901BA5917A444B960E /* Frameworks */,
+				89BE599D04C80C81D7DE4E2C /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		7D5CA3B929AEA23F00304A75 /* Products */ = {
+		30F32D5310386B71D263323C /* Saver */ = {
 			isa = PBXGroup;
 			children = (
-				7D5CA3B829AEA23F00304A75 /* DigitalRainSaver.saver */,
+				3133F2CF832094A8A18E0ABB /* DigitalRainSaverView.swift */,
+				5DCDBFA5E51239281D9547CB /* Info.plist */,
+			);
+			path = Saver;
+			sourceTree = "<group>";
+		};
+		35AED41C51EEE0549C82CCF1 /* Assets */ = {
+			isa = PBXGroup;
+			children = (
+				0650C4E7AA59F789388E6177 /* coptic_msdf.png */,
+				40149695C50638BED38E1575 /* gothic_msdf.png */,
+				21F83CAFCB83F73E5A9DE70D /* gtarg_alientext_msdf.png */,
+				918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */,
+				DAA2DA149FC4AD763B2B0FAA /* huberfish_a_msdf.png */,
+				502044D6FE81DAA946781B9B /* huberfish_d_msdf.png */,
+				688F0FD3C2E326CC206EC912 /* LICENSE-Rezmason-matrix.txt */,
+				2D1A02343C0EF95B74FF5B90 /* matrixcode_msdf.png */,
+				1C1847018F765A7531B6095E /* megacity_msdf.png */,
+				3A8C9671EC96DFF343E433F0 /* mesh.png */,
+				0D79C916863DB687ADE2A3A3 /* metal.png */,
+				2418B817CE8BAACD1F5615E1 /* neomatrixology_msdf.png */,
+				393FB835AE0AAF1A472139A4 /* pixel_grid.png */,
+				6209DE14BBCDE07C5D30C0B3 /* resurrections_glint_msdf.png */,
+				DDE076799CBA1D41DA0713E0 /* resurrections_msdf.png */,
+				3D47F65ACF96BBCFE42CBE9C /* sand.png */,
+				EA5F94CA40969D425F6F6996 /* thumbnail.png */,
+				3647374A897D133B1D0FE2BA /* thumbnail@2x.png */,
+			);
+			path = Assets;
+			sourceTree = "<group>";
+		};
+		7B3E3259498C9C6C51C09778 /* Preview */ = {
+			isa = PBXGroup;
+			children = (
+				39A396D2F89F590EC24BB949 /* Info.plist */,
+				6C865C8BBEFA358C40EBADA7 /* main.swift */,
+			);
+			path = Preview;
+			sourceTree = "<group>";
+		};
+		87A838D0347B3B19993E0F89 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				35AED41C51EEE0549C82CCF1 /* Assets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		89BE599D04C80C81D7DE4E2C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A57E31F5D6A44EB011B1BBE7 /* DigitalRain.bundle */,
+				7926CF69B198569CACA37F11 /* DigitalRainPreview.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		7D5CA3BA29AEA23F00304A75 /* DigitalRainSaver */ = {
+		8CE971901BA5917A444B960E /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				7D5CA3C629AEA4CB00304A75 /* DigitalRainSaver.swift */,
+				AC9186B2BB5FC6D5EF56B796 /* Metal.framework */,
+				54BC69E54FF29A1532EC18FC /* MetalKit.framework */,
+				3431510A00D91E6489AC42CF /* ScreenSaver.framework */,
 			);
-			path = DigitalRainSaver;
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D24AC786F6BDBF505E7135F5 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				7B3E3259498C9C6C51C09778 /* Preview */,
+				30F32D5310386B71D263323C /* Saver */,
+				D2D14FEC4D7027B720DA45A0 /* Shared */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		D2D14FEC4D7027B720DA45A0 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				C8E3E749D96FBD2CACBBFB67 /* CameraCapture.swift */,
+				7F0BA6A6DB4092689FE9CE47 /* RainConfig.swift */,
+				76B597736DA9990AA83508D4 /* RainMetalView.swift */,
+				BE25354CDC993C9AF7ABFCBF /* RainSettings.swift */,
+				371D8D9BA91293D34AFDF021 /* Renderer.swift */,
+				7A38560EADE7A31264B5BF46 /* SettingsView.swift */,
+				F3417960888A13A29B5CF8F0 /* Shaders.metal */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
-/* Begin PBXHeadersBuildPhase section */
-		7D5CA3B329AEA23F00304A75 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXHeadersBuildPhase section */
-
 /* Begin PBXNativeTarget section */
-		7D5CA3B729AEA23F00304A75 /* DigitalRainSaver */ = {
+		691C7DF6EC9423ADB901B0BF /* DigitalRain */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7D5CA3C129AEA23F00304A75 /* Build configuration list for PBXNativeTarget "DigitalRainSaver" */;
+			buildConfigurationList = 73932F9533A2826E321E1550 /* Build configuration list for PBXNativeTarget "DigitalRain" */;
 			buildPhases = (
-				7D5CA3B329AEA23F00304A75 /* Headers */,
-				7D5CA3B429AEA23F00304A75 /* Sources */,
-				7D5CA3B529AEA23F00304A75 /* Frameworks */,
-				7D5CA3B629AEA23F00304A75 /* Resources */,
+				E216EFA9FF9677902C42F038 /* Sources */,
+				F70A664D516EA2359317AF98 /* Resources */,
+				E6ADFBB3B156AA3B57A9C2B4 /* Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = DigitalRainSaver;
-			productName = DigitalRainSaver;
-			productReference = 7D5CA3B829AEA23F00304A75 /* DigitalRainSaver.saver */;
+			name = DigitalRain;
+			packageProductDependencies = (
+			);
+			productName = DigitalRain;
+			productReference = A57E31F5D6A44EB011B1BBE7 /* DigitalRain.bundle */;
 			productType = "com.apple.product-type.bundle";
+		};
+		BBA2D4681E7279A427BA52E9 /* DigitalRainPreview */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0EC5291C53117F6163DC50D3 /* Build configuration list for PBXNativeTarget "DigitalRainPreview" */;
+			buildPhases = (
+				3DDC9823966D01463749FAD4 /* Sources */,
+				8B03DCBB699F61CC0B5B1081 /* Resources */,
+				09973C3FEDB7B68F8ADB33FE /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DigitalRainPreview;
+			packageProductDependencies = (
+			);
+			productName = DigitalRainPreview;
+			productReference = 7926CF69B198569CACA37F11 /* DigitalRainPreview.app */;
+			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		7D5CA3AF29AEA23F00304A75 /* Project object */ = {
+		5090EBCB2129CCA2F34553B6 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				BuildIndependentTargetsInParallel = 1;
-				LastUpgradeCheck = 1420;
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					7D5CA3B729AEA23F00304A75 = {
-						CreatedOnToolsVersion = 14.2;
-						LastSwiftMigration = 1420;
+					691C7DF6EC9423ADB901B0BF = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					BBA2D4681E7279A427BA52E9 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
 					};
 				};
 			};
-			buildConfigurationList = 7D5CA3B229AEA23F00304A75 /* Build configuration list for PBXProject "DigitalRainSaver" */;
-			compatibilityVersion = "Xcode 14.0";
+			buildConfigurationList = 0905F6F2649E4D971DB65DB8 /* Build configuration list for PBXProject "DigitalRainSaver" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
 				Base,
+				en,
 			);
-			mainGroup = 7D5CA3AE29AEA23F00304A75;
-			productRefGroup = 7D5CA3B929AEA23F00304A75 /* Products */;
+			mainGroup = 24D453A59C3AEA04DA219564;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 89BE599D04C80C81D7DE4E2C /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				7D5CA3B729AEA23F00304A75 /* DigitalRainSaver */,
+				691C7DF6EC9423ADB901B0BF /* DigitalRain */,
+				BBA2D4681E7279A427BA52E9 /* DigitalRainPreview */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		7D5CA3B629AEA23F00304A75 /* Resources */ = {
+		8B03DCBB699F61CC0B5B1081 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7D5CA3C529AEA39B00304A75 /* matrix in Resources */,
+				B3535EE7833C76CE1ED77955 /* LICENSE-Rezmason-matrix.txt in Resources */,
+				64BBDF40CF3895724967F7BF /* coptic_msdf.png in Resources */,
+				AA41C27D6E26EA0FEE1A2211 /* gothic_msdf.png in Resources */,
+				0142722EF98EC94A9751E8BB /* gtarg_alientext_msdf.png in Resources */,
+				3F394E28BB2F07D5AFBDB3E3 /* gtarg_tenretniolleh_msdf.png in Resources */,
+				D858D0DDF99276CA331A7F1B /* huberfish_a_msdf.png in Resources */,
+				F98EB63B34797E8FF6CD1998 /* huberfish_d_msdf.png in Resources */,
+				9A23678E482BD5CB4C1AAD36 /* matrixcode_msdf.png in Resources */,
+				6CC0ED1A5AA645BF708ED4E9 /* megacity_msdf.png in Resources */,
+				A85AC4DC2F1C2C5258F09BA5 /* mesh.png in Resources */,
+				BA48B2245C8BA9AFA60A6ECC /* metal.png in Resources */,
+				0EC163C0168D589F038D805C /* neomatrixology_msdf.png in Resources */,
+				690D4604B74EB964E0A370C5 /* pixel_grid.png in Resources */,
+				2931BCCCDFB64C88D8B38684 /* resurrections_glint_msdf.png in Resources */,
+				CCD2BAC00DF4BDA6ECD1C2E5 /* resurrections_msdf.png in Resources */,
+				C6CEFEB9FB3D85A8D6B45E02 /* sand.png in Resources */,
+				9842D3FB0AA36DC4AA40D895 /* thumbnail.png in Resources */,
+				F4FA1D037481FDA4A6CC7DE4 /* thumbnail@2x.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F70A664D516EA2359317AF98 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F3F468757406FC191F935E7B /* LICENSE-Rezmason-matrix.txt in Resources */,
+				EC303BBB5AED46FA8133C9BF /* coptic_msdf.png in Resources */,
+				973D1D7377FEC1720B39F2F9 /* gothic_msdf.png in Resources */,
+				0F2B574112916652B926D3E8 /* gtarg_alientext_msdf.png in Resources */,
+				E9A0D5F1BE1106E6D2B7BE91 /* gtarg_tenretniolleh_msdf.png in Resources */,
+				260610384FA931583F58F34B /* huberfish_a_msdf.png in Resources */,
+				D5B7F499634AA62BA0BA2685 /* huberfish_d_msdf.png in Resources */,
+				9B9F46DADCAF0AA9D44335CD /* matrixcode_msdf.png in Resources */,
+				F2BADB8DD1BC34F8AA5E6A50 /* megacity_msdf.png in Resources */,
+				B38B1FE7FB6563C0B5C0AA13 /* mesh.png in Resources */,
+				1B74364AC57CF9D74886560F /* metal.png in Resources */,
+				31C4F69FBCAA17B713406196 /* neomatrixology_msdf.png in Resources */,
+				9F857043A78F924AE0E53086 /* pixel_grid.png in Resources */,
+				2A8DE4DD6C28603FF945859D /* resurrections_glint_msdf.png in Resources */,
+				50CD2FD3D66E464D4C73D505 /* resurrections_msdf.png in Resources */,
+				9C820B028B9D1F3F40377983 /* sand.png in Resources */,
+				38B4F73C7BF53568DD4B3331 /* thumbnail.png in Resources */,
+				508D65D43F4510C99FD6B644 /* thumbnail@2x.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		7D5CA3B429AEA23F00304A75 /* Sources */ = {
+		3DDC9823966D01463749FAD4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7D5CA3C729AEA4CB00304A75 /* DigitalRainSaver.swift in Sources */,
+				EF2CD3687FFF92A316DAC967 /* CameraCapture.swift in Sources */,
+				547C5653A6E3268C8EE92F6D /* RainConfig.swift in Sources */,
+				7AA7E5B5C07B180E5E658B85 /* RainMetalView.swift in Sources */,
+				B382D19CE76700ADE710636D /* RainSettings.swift in Sources */,
+				C07A901C2B37B9972FA2A4CC /* Renderer.swift in Sources */,
+				92D8E7FE08C5FC4559830A92 /* SettingsView.swift in Sources */,
+				E6D94591A072D2E745BEA7BD /* Shaders.metal in Sources */,
+				AC7F82F667D65132D3D7D855 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E216EFA9FF9677902C42F038 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B81EA2CAA7D37A617479DC5C /* CameraCapture.swift in Sources */,
+				53AE8110585B7A176E6D09FC /* DigitalRainSaverView.swift in Sources */,
+				26089AE8BE42D47EEB843471 /* RainConfig.swift in Sources */,
+				DEC70AE56F580759289CDE32 /* RainMetalView.swift in Sources */,
+				69E2DF2F96AC15AF22E5D5CB /* RainSettings.swift in Sources */,
+				C1E1536372F98B20719D72E6 /* Renderer.swift in Sources */,
+				88CE211A80AD646E561D009F /* SettingsView.swift in Sources */,
+				57D817B8644FDFE1FE85B850 /* Shaders.metal in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		7D5CA3BF29AEA23F00304A75 /* Debug */ = {
+		2EC4D2A3A12833CFD8659782 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/Saver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamieshorten.DigitalRainSaver;
+				PRODUCT_MODULE_NAME = DigitalRain;
+				PRODUCT_NAME = "Digital Rain";
+				SDKROOT = macosx;
+				WRAPPER_EXTENSION = saver;
+			};
+			name = Debug;
+		};
+		693D80C1E0C2BC9B76B1ED1F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
@@ -172,8 +448,12 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -181,8 +461,8 @@
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
 					"$(inherited)",
+					"DEBUG=1",
 				);
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -190,21 +470,46 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.1;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
-		7D5CA3C029AEA23F00304A75 /* Release */ = {
+		809BC661440A138CE45BB9AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/Preview/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamieshorten.DigitalRainPreview;
+				PRODUCT_MODULE_NAME = DigitalRainPreview;
+				PRODUCT_NAME = "Digital Rain Preview";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		A1F8ED6F2B7F9EFE910E68CB /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
@@ -230,8 +535,12 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -242,90 +551,86 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.1;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BD46C849F608FEB1F2B18B89 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/Saver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamieshorten.DigitalRainSaver;
+				PRODUCT_MODULE_NAME = DigitalRain;
+				PRODUCT_NAME = "Digital Rain";
+				SDKROOT = macosx;
+				WRAPPER_EXTENSION = saver;
+			};
+			name = Release;
+		};
+		E3F0B1E4CDE8AD7D56BA6D0A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/Preview/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamieshorten.DigitalRainPreview;
+				PRODUCT_MODULE_NAME = DigitalRainPreview;
+				PRODUCT_NAME = "Digital Rain Preview";
 				SDKROOT = macosx;
 			};
-			name = Release;
-		};
-		7D5CA3C229AEA23F00304A75 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 5PHES4KZFN;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSPrincipalClass = DigitalRainSaverView;
-				INSTALL_PATH = "$(HOME)/Library/Screen Savers";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 13.1;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jamieshorten.DigitalRainSaver;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				WRAPPER_EXTENSION = saver;
-			};
 			name = Debug;
-		};
-		7D5CA3C329AEA23F00304A75 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 5PHES4KZFN;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSPrincipalClass = DigitalRainSaverView;
-				INSTALL_PATH = "$(HOME)/Library/Screen Savers";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 13.1;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jamieshorten.DigitalRainSaver;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				WRAPPER_EXTENSION = saver;
-			};
-			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		7D5CA3B229AEA23F00304A75 /* Build configuration list for PBXProject "DigitalRainSaver" */ = {
+		0905F6F2649E4D971DB65DB8 /* Build configuration list for PBXProject "DigitalRainSaver" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				7D5CA3BF29AEA23F00304A75 /* Debug */,
-				7D5CA3C029AEA23F00304A75 /* Release */,
+				693D80C1E0C2BC9B76B1ED1F /* Debug */,
+				A1F8ED6F2B7F9EFE910E68CB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
-		7D5CA3C129AEA23F00304A75 /* Build configuration list for PBXNativeTarget "DigitalRainSaver" */ = {
+		0EC5291C53117F6163DC50D3 /* Build configuration list for PBXNativeTarget "DigitalRainPreview" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				7D5CA3C229AEA23F00304A75 /* Debug */,
-				7D5CA3C329AEA23F00304A75 /* Release */,
+				E3F0B1E4CDE8AD7D56BA6D0A /* Debug */,
+				809BC661440A138CE45BB9AB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
+		};
+		73932F9533A2826E321E1550 /* Build configuration list for PBXNativeTarget "DigitalRain" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2EC4D2A3A12833CFD8659782 /* Debug */,
+				BD46C849F608FEB1F2B18B89 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 7D5CA3AF29AEA23F00304A75 /* Project object */;
+	rootObject = 5090EBCB2129CCA2F34553B6 /* Project object */;
 }
