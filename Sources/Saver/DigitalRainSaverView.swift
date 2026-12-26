@@ -183,6 +183,8 @@ final class SettingsSheetController {
 		window.makeFirstResponder(nil)
 		if saving {
 			settings.save()
+		} else {
+			settings.revert()
 		}
 		if let parent = window.sheetParent {
 			parent.endSheet(window)

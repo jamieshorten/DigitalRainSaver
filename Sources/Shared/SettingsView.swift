@@ -31,10 +31,15 @@ private struct SliderRow: View {
 	var help: String?
 	var digits = 2
 
+	/// A typed number is held to the same range as the slider, so the two always agree.
+	private var clamped: Binding<Double> {
+		Binding(get: { value }, set: { value = $0.clamped(to: range, fallback: value) })
+	}
+
 	var body: some View {
 		Row(label: label, help: help) {
 			Slider(value: $value, in: range)
-			TextField("", value: $value, format: .number.precision(.fractionLength(0...digits)))
+			TextField("", value: clamped, format: .number.precision(.fractionLength(0...digits)))
 				.textFieldStyle(.roundedBorder)
 				.multilineTextAlignment(.trailing)
 				.frame(width: 64)
