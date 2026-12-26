@@ -58,7 +58,8 @@ Both include a settings panel covering the original's options, with a live previ
   Nightmare, Paradise, Resurrections, Trinity, Morpheus, Bugs, Palimpsest and Twilight. Choosing
   one sets every option to that style's values, which you can then adjust. It asks first if that
   would lose changes you have made.
-- **Glyphs**: font, column count, mirroring, rotation, aspect ratio, edge crop, surface textures.
+- **Glyphs**: font, column count (or one glyph size for every display, see below), mirroring,
+  rotation, aspect ratio, edge crop, surface textures.
 - **Motion**: animation, fall and glyph change speeds, raindrop length, fade speed, slant,
   frame rate, intro, looping (experimental, as it is unfinished in the original).
 - **Color**: the color mode (the original's "effect") is a palette (an editable gradient),
@@ -149,6 +150,11 @@ to draw a frame at the given size, and how long the first frame takes to appear.
 - **There is a CRT monitor effect, which the original does not have.** It is an optional last
   step (under Display) that shows the finished picture as if on a cathode ray tube, and it
   works with every version and effect. It is off by default.
+- **Glyphs can be the same size on every display.** The original draws a set number of columns,
+  so glyphs are larger on a larger screen. With "Same glyph size on every display" on, you
+  choose a glyph width in millimetres instead, and each display gets as many columns as that
+  takes: at 6 mm, about 50 on a 14-inch laptop and 100 on a 27-inch monitor. It relies on each
+  display reporting its real size; one that doesn't is assumed to be an ordinary desktop monitor.
 - **The simulation always runs at 60 steps per second**, so it behaves the same on 120 Hz displays.
 - **Left out**: the renderer choice (WebGL / WebGPU), `suppressWarnings` and the other
   browser-specific switches, and Looking Glass holographic display support (the `holoplay`

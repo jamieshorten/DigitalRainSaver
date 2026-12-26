@@ -363,6 +363,34 @@ struct RainConfig: Codable, Equatable {
 
 	// Not from the original
 	var crt = CRTSettings()
+	/// Whether the number of columns is worked out from the size of the display, so that
+	/// glyphs are the same size on every display, in place of `numColumns`.
+	var matchGlyphSize = false
+	/// The width of a glyph in millimetres, when `matchGlyphSize` is on.
+	var glyphSize: Double = 6
+
+	/// The options that aren't part of the original's versions. Choosing another version
+	/// leaves them as they are.
+	func keepingAdditions(from other: RainConfig) -> RainConfig {
+		var c = self
+		c.backgroundImagePath = other.backgroundImagePath
+		c.crt = other.crt
+		c.matchGlyphSize = other.matchGlyphSize
+		c.glyphSize = other.glyphSize
+		return c
+	}
+
+	static let columnRange = 1...500
+
+	/// How many columns (and rows) of glyphs to draw on a display whose longer side is
+	/// `displayLength` millimetres. The grid spans the longer side, so that is what sets
+	/// the size of a glyph.
+	func columns(displayLength: Double?) -> Int {
+		guard matchGlyphSize, let displayLength, displayLength.isFinite, displayLength > 0, glyphSize > 0 else {
+			return numColumns.clamped(to: Self.columnRange)
+		}
+		return Int((displayLength / glyphSize).rounded().clamped(to: 1...Double(Self.columnRange.upperBound)))
+	}
 }
 
 extension RainConfig {
@@ -377,6 +405,8 @@ extension RainConfig {
 		get(.version, &version)
 		get(.font, &font)
 		get(.numColumns, &numColumns)
+		get(.matchGlyphSize, &matchGlyphSize)
+		get(.glyphSize, &glyphSize)
 		get(.glyphFlip, &glyphFlip)
 		get(.glyphRotation, &glyphRotation)
 		get(.glyphHeightToWidth, &glyphHeightToWidth)
@@ -471,7 +501,8 @@ extension RainConfig {
 		let d = RainConfig()
 		var c = self
 
-		c.numColumns = numColumns.clamped(to: 1...500)
+		c.numColumns = numColumns.clamped(to: Self.columnRange)
+		c.glyphSize = glyphSize.clamped(to: 1...100, fallback: d.glyphSize)
 		c.glyphRotation = glyphRotation.clamped(to: -3600...3600, fallback: d.glyphRotation)
 		c.glyphHeightToWidth = glyphHeightToWidth.clamped(to: 0.1...10, fallback: d.glyphHeightToWidth)
 		c.glyphVerticalSpacing = glyphVerticalSpacing.clamped(to: 0.1...10, fallback: d.glyphVerticalSpacing)

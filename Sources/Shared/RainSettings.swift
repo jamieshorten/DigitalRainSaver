@@ -60,19 +60,12 @@ final class RainSettings: ObservableObject {
 
 	/// Switches to one of the original's named versions, resetting every option it defines.
 	func apply(version: RainVersion) {
-		var preset = RainConfig.preset(version)
-		// These aren't part of the original's versions, so they carry over
-		preset.backgroundImagePath = config.backgroundImagePath
-		preset.crt = config.crt
-		config = preset
+		config = RainConfig.preset(version).keepingAdditions(from: config)
 	}
 
 	/// Whether anything has been changed from the chosen version's own values.
 	var isModified: Bool {
-		var preset = RainConfig.preset(config.version)
-		preset.backgroundImagePath = config.backgroundImagePath
-		preset.crt = config.crt
-		return config != preset
+		config != RainConfig.preset(config.version).keepingAdditions(from: config)
 	}
 
 	/// Changes how the rain is colored.

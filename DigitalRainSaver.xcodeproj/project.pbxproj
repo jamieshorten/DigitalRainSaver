@@ -63,6 +63,7 @@
 		973D1D7377FEC1720B39F2F9 /* gothic_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 40149695C50638BED38E1575 /* gothic_msdf.png */; };
 		9842D3FB0AA36DC4AA40D895 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = EA5F94CA40969D425F6F6996 /* thumbnail.png */; };
 		9A23678E482BD5CB4C1AAD36 /* matrixcode_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D1A02343C0EF95B74FF5B90 /* matrixcode_msdf.png */; };
+		9A836EA49AC1E9FBD795B0D5 /* GlyphSizeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7306F1A28E2FD1B2E4736F /* GlyphSizeTests.swift */; };
 		9B9F46DADCAF0AA9D44335CD /* matrixcode_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D1A02343C0EF95B74FF5B90 /* matrixcode_msdf.png */; };
 		9C820B028B9D1F3F40377983 /* sand.png in Resources */ = {isa = PBXBuildFile; fileRef = 3D47F65ACF96BBCFE42CBE9C /* sand.png */; };
 		9F56AF42DF85890A64135227 /* CameraCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8E3E749D96FBD2CACBBFB67 /* CameraCapture.swift */; };
@@ -150,6 +151,7 @@
 		8E8F553DEC6C5422A8151EF1 /* RenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderTests.swift; sourceTree = "<group>"; };
 		918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gtarg_tenretniolleh_msdf.png; sourceTree = "<group>"; };
 		94876E424CEE4A7677C3F09F /* ShaderLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderLayoutTests.swift; sourceTree = "<group>"; };
+		9B7306F1A28E2FD1B2E4736F /* GlyphSizeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlyphSizeTests.swift; sourceTree = "<group>"; };
 		A57E31F5D6A44EB011B1BBE7 /* DigitalRain.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitalRain.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
 		AC9186B2BB5FC6D5EF56B796 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
 		BE25354CDC993C9AF7ABFCBF /* RainSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainSettings.swift; sourceTree = "<group>"; };
@@ -200,6 +202,7 @@
 			children = (
 				EF947423DB63B0AE5D786EEE /* BackgroundImageTests.swift */,
 				811E7CD6987E3F42F2E173FB /* ConfigTests.swift */,
+				9B7306F1A28E2FD1B2E4736F /* GlyphSizeTests.swift */,
 				2E0A730981A70BA89F2BBC2A /* PaletteAndMathTests.swift */,
 				142FC17A2261B85398FE0F05 /* RainMetalViewTests.swift */,
 				8E8F553DEC6C5422A8151EF1 /* RenderTests.swift */,
@@ -508,6 +511,7 @@
 				1410CA5D22611196B570C3C9 /* BackgroundImageTests.swift in Sources */,
 				9F56AF42DF85890A64135227 /* CameraCapture.swift in Sources */,
 				662DFAAB2600E528DF04000A /* ConfigTests.swift in Sources */,
+				9A836EA49AC1E9FBD795B0D5 /* GlyphSizeTests.swift in Sources */,
 				B19B6F631BD423D9EF50A579 /* PaletteAndMathTests.swift in Sources */,
 				2DB9FA4D011422161826EE9F /* RainConfig.swift in Sources */,
 				70B9C4E508D01389C51A95F9 /* RainMetalView.swift in Sources */,
