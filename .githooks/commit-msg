@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses commit messages that aren't Conventional Commits. Turn it on with `make hooks`.
+exec "$(git rev-parse --show-toplevel)/scripts/check-commit-message.sh" "$(head -n 1 "$1")"
