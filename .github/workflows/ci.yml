@@ -42,7 +42,7 @@ jobs:
           xcodebuild -project DigitalRainSaver.xcodeproj -derivedDataPath build \
             -scheme DigitalRainTests -destination 'platform=macOS' test 2>&1 \
             | tee test.log \
-            | grep -E "^✘|^✔ Test run|skipped|^\*\* TEST|^/.*error:"
+            | grep -E "^✘|^✔ Test run|(Suite|Test) .* skipped|^\*\* TEST|^/.*error:"
 
       - name: Keep the test log
         if: failure()
