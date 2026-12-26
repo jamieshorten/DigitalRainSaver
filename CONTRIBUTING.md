@@ -3,7 +3,7 @@
 ## Changes go through pull requests
 
 `main` is protected. Every change arrives as a pull request, and it can be merged once the
-**Build and test** check passes. Force pushes to `main` and deleting it are blocked.
+**Build and test** and **Commit messages** checks pass. Force pushes to `main` and deleting it are blocked.
 
 Pull requests are **squashed** when merged: each becomes one commit on `main`, with the pull
 request's title as its subject and its description as its body. Merge commits and rebase
