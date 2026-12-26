@@ -32,8 +32,10 @@ struct RainColor: Codable, Hashable {
 	static let white = RainColor(1, 1, 1)
 }
 
+/// A color in the palette gradient. `id` only exists so that SwiftUI can tell the rows of the
+/// palette editor apart: it is not saved, and two stops with the same values are equal.
 struct PaletteStop: Codable, Hashable, Identifiable {
-	var id = UUID()
+	let id = UUID()
 	var color: RainColor
 	var at: Double
 
@@ -41,14 +43,40 @@ struct PaletteStop: Codable, Hashable, Identifiable {
 		self.color = color
 		self.at = at
 	}
+
+	private enum CodingKeys: String, CodingKey {
+		case color, at
+	}
+
+	static func == (a: PaletteStop, b: PaletteStop) -> Bool {
+		a.color == b.color && a.at == b.at
+	}
+
+	func hash(into hasher: inout Hasher) {
+		hasher.combine(color)
+		hasher.combine(at)
+	}
 }
 
+/// A stripe color. As with `PaletteStop`, `id` is only for SwiftUI.
 struct StripeColor: Codable, Hashable, Identifiable {
-	var id = UUID()
+	let id = UUID()
 	var color: RainColor
 
 	init(_ color: RainColor) {
 		self.color = color
+	}
+
+	private enum CodingKeys: String, CodingKey {
+		case color
+	}
+
+	static func == (a: StripeColor, b: StripeColor) -> Bool {
+		a.color == b.color
+	}
+
+	func hash(into hasher: inout Hasher) {
+		hasher.combine(color)
 	}
 }
 
@@ -395,6 +423,107 @@ extension RainConfig {
 		if palette.isEmpty {
 			palette = RainConfig().palette
 		}
+	}
+}
+
+// MARK: - Safe values
+
+extension Double {
+	/// This value limited to a range. Anything that isn't a number becomes `fallback`.
+	func clamped(to range: ClosedRange<Double>, fallback: Double? = nil) -> Double {
+		guard isFinite else { return fallback ?? range.lowerBound }
+		return Swift.min(Swift.max(self, range.lowerBound), range.upperBound)
+	}
+}
+
+extension RainColor {
+	var sanitized: RainColor {
+		RainColor(r.clamped(to: 0...1), g.clamped(to: 0...1), b.clamped(to: 0...1))
+	}
+}
+
+extension CRTSettings {
+	func sanitized() -> CRTSettings {
+		let defaults = CRTSettings()
+		var c = self
+		c.intensity = intensity.clamped(to: 0...1, fallback: defaults.intensity)
+		c.curvature = curvature.clamped(to: 0...4, fallback: defaults.curvature)
+		c.scanlines = scanlines.clamped(to: 0...1, fallback: defaults.scanlines)
+		c.scanlineCount = scanlineCount.clamped(to: 1...4000, fallback: defaults.scanlineCount)
+		c.mask = mask.clamped(to: 0...1, fallback: defaults.mask)
+		c.aberration = aberration.clamped(to: 0...4, fallback: defaults.aberration)
+		c.vignette = vignette.clamped(to: 0...2, fallback: defaults.vignette)
+		c.flicker = flicker.clamped(to: 0...1, fallback: defaults.flicker)
+		return c
+	}
+}
+
+extension RainConfig {
+	static let maxPaletteStops = 64
+	static let maxStripes = 64
+
+	/// A copy with every number brought into a range the renderer can handle. Settings come
+	/// from text fields, saved data and the command line, so none of them can be trusted: a
+	/// zero or an enormous value must never crash or hang the screen saver. The ranges are
+	/// wider than the sliders in the settings, which only cover the values that look good.
+	func sanitized() -> RainConfig {
+		let d = RainConfig()
+		var c = self
+
+		c.numColumns = Swift.min(Swift.max(numColumns, 1), 500)
+		c.glyphRotation = glyphRotation.clamped(to: -3600...3600, fallback: d.glyphRotation)
+		c.glyphHeightToWidth = glyphHeightToWidth.clamped(to: 0.1...10, fallback: d.glyphHeightToWidth)
+		c.glyphVerticalSpacing = glyphVerticalSpacing.clamped(to: 0.1...10, fallback: d.glyphVerticalSpacing)
+		c.glyphEdgeCrop = glyphEdgeCrop.clamped(to: 0...0.5, fallback: d.glyphEdgeCrop)
+
+		c.animationSpeed = animationSpeed.clamped(to: -10...10, fallback: d.animationSpeed)
+		c.fallSpeed = fallSpeed.clamped(to: -10...10, fallback: d.fallSpeed)
+		c.cycleSpeed = cycleSpeed.clamped(to: 0...10, fallback: d.cycleSpeed)
+		c.cycleFrameSkip = Swift.min(Swift.max(cycleFrameSkip, 1), 1000)
+		// A length of zero would divide by zero in the raindrop shader
+		c.raindropLength = raindropLength.clamped(to: 0.01...100, fallback: d.raindropLength)
+		c.brightnessDecay = brightnessDecay.clamped(to: 0...1, fallback: d.brightnessDecay)
+		c.slant = slant.clamped(to: -360...360, fallback: d.slant)
+		c.fps = fps.clamped(to: 1...240, fallback: d.fps)
+
+		c.forwardSpeed = forwardSpeed.clamped(to: -10...10, fallback: d.forwardSpeed)
+		c.density = density.clamped(to: 0.05...8, fallback: d.density)
+
+		c.palette = palette.prefix(RainConfig.maxPaletteStops).map {
+			PaletteStop($0.color.sanitized, at: $0.at.clamped(to: 0...1))
+		}
+		if c.palette.isEmpty {
+			c.palette = d.palette
+		}
+		c.stripeColors = stripeColors.prefix(RainConfig.maxStripes).map { StripeColor($0.color.sanitized) }
+		if c.stripeColors.isEmpty {
+			c.stripeColors = d.stripeColors
+		}
+		c.backgroundColor = backgroundColor.sanitized
+		c.cursorColor = cursorColor.sanitized
+		c.glintColor = glintColor.sanitized
+		c.cursorIntensity = cursorIntensity.clamped(to: 0...100, fallback: d.cursorIntensity)
+		c.glintIntensity = glintIntensity.clamped(to: 0...100, fallback: d.glintIntensity)
+
+		c.baseBrightness = baseBrightness.clamped(to: -10...10, fallback: d.baseBrightness)
+		c.baseContrast = baseContrast.clamped(to: -10...10, fallback: d.baseContrast)
+		c.glintBrightness = glintBrightness.clamped(to: -10...10, fallback: d.glintBrightness)
+		c.glintContrast = glintContrast.clamped(to: -10...10, fallback: d.glintContrast)
+		c.brightnessOverride = brightnessOverride.clamped(to: 0...10, fallback: d.brightnessOverride)
+		c.brightnessThreshold = brightnessThreshold.clamped(to: 0...10, fallback: d.brightnessThreshold)
+		c.ditherMagnitude = ditherMagnitude.clamped(to: 0...1, fallback: d.ditherMagnitude)
+
+		c.bloomStrength = bloomStrength.clamped(to: 0...10, fallback: d.bloomStrength)
+		c.bloomSize = bloomSize.clamped(to: 0...1, fallback: d.bloomSize)
+		c.highPassThreshold = highPassThreshold.clamped(to: 0...1, fallback: d.highPassThreshold)
+
+		c.rippleThickness = rippleThickness.clamped(to: 0...10, fallback: d.rippleThickness)
+		c.rippleScale = rippleScale.clamped(to: 0.01...1000, fallback: d.rippleScale)
+		c.rippleSpeed = rippleSpeed.clamped(to: -10...10, fallback: d.rippleSpeed)
+
+		c.resolution = resolution.clamped(to: 0.05...2, fallback: d.resolution)
+		c.crt = crt.sanitized()
+		return c
 	}
 }
 

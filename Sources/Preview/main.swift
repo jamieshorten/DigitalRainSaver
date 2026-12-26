@@ -37,19 +37,33 @@ struct PreviewApp: App {
 	}
 }
 
+private func fail(_ message: String) -> Int32 {
+	FileHandle.standardError.write(Data((message + "\n").utf8))
+	return 1
+}
+
 private func runSnapshot(arguments: [String]) -> Int32 {
 	func value(_ flag: String) -> String? {
 		guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
 		return arguments[index + 1]
 	}
 
-	guard let path = value("--snapshot") else { return 1 }
-	let version = value("--version").flatMap(RainVersion.init(rawValue:)) ?? .classic
-	let frames = value("--frames").flatMap(Int.init) ?? 300
+	guard let path = value("--snapshot") else { return fail("--snapshot needs a file to write") }
+	var version = RainVersion.classic
+	if let name = value("--version") {
+		guard let named = RainVersion(rawValue: name) else {
+			return fail("Unknown version \"\(name)\". Versions: \(RainVersion.allCases.map(\.rawValue).joined(separator: ", "))")
+		}
+		version = named
+	}
+	var frames = 300
+	if let text = value("--frames") {
+		guard let count = Int(text), count > 0 else { return fail("--frames must be a whole number above zero") }
+		frames = count
+	}
 	let size = (value("--size") ?? "1600x1000").split(separator: "x").compactMap { Int($0) }
-	guard size.count == 2 else {
-		FileHandle.standardError.write(Data("--size must look like 1600x1000\n".utf8))
-		return 1
+	guard size.count == 2, size.allSatisfy({ (1...16384).contains($0) }) else {
+		return fail("--size must look like 1600x1000")
 	}
 
 	// Start from the version's preset, then overlay any options given as JSON
@@ -57,30 +71,45 @@ private func runSnapshot(arguments: [String]) -> Int32 {
 	if let json = value("--json") {
 		do {
 			let base = try JSONSerialization.jsonObject(with: JSONEncoder().encode(config)) as? [String: Any] ?? [:]
-			let overlay = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] ?? [:]
+			guard let overlay = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else {
+				return fail("--json must be an object, like '{\"numColumns\":60}'")
+			}
+			// Each option is decoded leniently, so check them one by one here: a misspelt
+			// name or a value of the wrong kind should be an error, not silently ignored.
+			for (key, value) in overlay {
+				guard base[key] != nil || key == "backgroundImagePath" else { return fail("--json: unknown option \"\(key)\"") }
+				let single = try JSONDecoder().decode(RainConfig.self, from: JSONSerialization.data(withJSONObject: [key: value]))
+				let roundTrip = try JSONSerialization.jsonObject(with: JSONEncoder().encode(single)) as? [String: Any] ?? [:]
+				let defaults = try JSONSerialization.jsonObject(with: JSONEncoder().encode(RainConfig())) as? [String: Any] ?? [:]
+				let applied = (roundTrip[key] as? NSObject) != (defaults[key] as? NSObject)
+				let sameAsDefault = (value as? NSObject) == (defaults[key] as? NSObject)
+				guard applied || sameAsDefault else { return fail("--json: could not read a value for \"\(key)\"") }
+			}
 			let merged = base.merging(overlay) { _, new in new }
 			config = try JSONDecoder().decode(RainConfig.self, from: JSONSerialization.data(withJSONObject: merged))
 		} catch {
-			FileHandle.standardError.write(Data("Could not read --json: \(error)\n".utf8))
-			return 1
+			return fail("Could not read --json: \(error)")
 		}
 	}
 
 	do {
 		let renderer = try RainRenderer(config: config)
 		guard let image = renderer.snapshot(width: size[0], height: size[1], frames: frames) else {
-			FileHandle.standardError.write(Data("Rendering failed\n".utf8))
-			return 1
+			return fail("Rendering failed")
+		}
+		guard renderer.resourceFailures.isEmpty else {
+			return fail("Rendering was incomplete: \(renderer.resourceFailures.joined(separator: "; "))")
 		}
 		let url = URL(fileURLWithPath: path)
-		guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return 1 }
+		guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+			return fail("Could not write \(url.path)")
+		}
 		CGImageDestinationAddImage(destination, image, nil)
-		guard CGImageDestinationFinalize(destination) else { return 1 }
+		guard CGImageDestinationFinalize(destination) else { return fail("Could not write \(url.path)") }
 		print("Wrote \(url.path)")
 		return 0
 	} catch {
-		FileHandle.standardError.write(Data("Could not start renderer: \(error)\n".utf8))
-		return 1
+		return fail("Could not start renderer: \(error)")
 	}
 }
 

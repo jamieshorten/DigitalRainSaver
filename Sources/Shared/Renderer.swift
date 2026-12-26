@@ -98,13 +98,19 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	let device: MTLDevice
 
 	/// Changing the configuration takes effect on the next frame.
+	/// Values the renderer can't handle are brought into range: see `RainConfig.sanitized()`.
 	var config: RainConfig {
 		didSet {
+			config = config.sanitized()
 			if config != oldValue {
 				configDirty = true
 			}
 		}
 	}
+
+	/// The shaders and textures that could not be built or found. Always empty when all is
+	/// well; anything here means part of the picture is missing.
+	private(set) var resourceFailures: [String] = []
 
 	private let queue: MTLCommandQueue
 	private let library: MTLLibrary
@@ -112,7 +118,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	private let linearSampler: MTLSamplerState
 	private let nearestSampler: MTLSamplerState
 	private let blackTexture: MTLTexture
-	private var pipelines: [String: MTLRenderPipelineState] = [:]
+	private var pipelines: [String: MTLRenderPipelineState?] = [:]
 
 	// Resources derived from the configuration
 	private var configDirty = true
@@ -159,6 +165,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	private static let pyramidHeight = 5
 	private static let paletteSize = 2048
 	private static let simulationFPS = 60
+	private static let timeWrapInterval: Double = 4 * 60 * 60
 
 	init(config: RainConfig, device: MTLDevice? = nil) throws {
 		guard let device = device ?? MTLCreateSystemDefaultDevice() else { throw RendererError.noDevice }
@@ -170,7 +177,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		self.queue = queue
 		self.library = library
 		self.resourceBundle = bundle
-		self.config = config
+		self.config = config.sanitized()
 
 		let samplerDescriptor = MTLSamplerDescriptor()
 		samplerDescriptor.sAddressMode = .clampToEdge
@@ -212,9 +219,10 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 
 	func draw(in view: MTKView) {
 		let drawableSize = view.drawableSize
-		let width = Int((Double(drawableSize.width) * config.resolution).rounded(.up))
-		let height = Int((Double(drawableSize.height) * config.resolution).rounded(.up))
-		guard width > 0, height > 0, let commandBuffer = queue.makeCommandBuffer() else { return }
+		guard drawableSize.width >= 1, drawableSize.height >= 1 else { return }
+		let width = RainRenderer.targetLength(Double(drawableSize.width) * config.resolution)
+		let height = RainRenderer.targetLength(Double(drawableSize.height) * config.resolution)
+		guard let commandBuffer = queue.makeCommandBuffer() else { return }
 
 		let output = encodeFrame(commandBuffer, width: width, height: height, now: CACurrentMediaTime())
 
@@ -308,14 +316,26 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		guard let effectState, let rainOutput, let effectOutput, introState.count == 2 else { return nil }
 
 		// The original's frame limiter: the simulation runs every tick, rendering is throttled.
-		let frameInterval = 1 / max(config.fps, 0.001)
+		let frameInterval = 1 / max(config.fps, 1)
 		if lastRenderTime.isNaN {
 			lastRenderTime = now
 		}
-		let shouldRender = forceRender || config.fps >= 60 || now - lastRenderTime >= frameInterval
+		let shouldRender = forceRender || config.fps >= Double(RainRenderer.simulationFPS) || now - lastRenderTime >= frameInterval
 		if shouldRender {
-			while now - frameInterval > lastRenderTime {
-				lastRenderTime += frameInterval
+			// Catch up in whole intervals. (The original loops here; this can't spin.)
+			let intervals = ((now - lastRenderTime) / frameInterval).rounded(.down)
+			if intervals >= 1 {
+				lastRenderTime += intervals * frameInterval
+			}
+		}
+
+		// Shader time is a 32-bit float, which gets coarser as it grows: after a day and a half
+		// the rain would visibly stutter. Wind the clock back every few hours instead. The rain
+		// rearranges itself for a moment when that happens, but never stops.
+		if now - startTime > RainRenderer.timeWrapInterval {
+			startTime += RainRenderer.timeWrapInterval
+			for index in clicks.indices {
+				clicks[index].z -= Float(RainRenderer.timeWrapInterval)
 			}
 		}
 
@@ -479,7 +499,9 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		u.quadSize = SIMD2<Float>(1 / Float(numQuadColumns), 1 / Float(numQuadRows))
 
 		u.time = Float(now - startTime)
-		u.tick = Float(tick)
+		// Only used to decide which frames glyphs cycle on, so the remainder is enough, and
+		// unlike the tick itself it never grows past what a float can hold.
+		u.tick = Float(tick % max(1, c.cycleFrameSkip))
 		u.isFirstFrame = tick <= 1 ? 1 : 0
 		u.animationSpeed = Float(c.animationSpeed)
 		u.fallSpeed = Float(c.fallSpeed)
@@ -591,11 +613,13 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		if let cached = imageCache[name] {
 			return cached
 		}
-		guard let url = resourceBundle.url(forResource: name, withExtension: "png") else {
+		var texture = blackTexture
+		if let url = resourceBundle.url(forResource: name, withExtension: "png"), let loaded = loadTexture(url: url) {
+			texture = loaded
+		} else {
 			NSLog("Digital Rain: missing texture %@", name)
-			return blackTexture
+			resourceFailures.append("texture \(name)")
 		}
-		let texture = loadTexture(url: url) ?? blackTexture
 		imageCache[name] = texture
 		return texture
 	}
@@ -692,8 +716,19 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		return texture
 	}
 
+	/// The largest texture side Metal allows on the Macs this runs on.
+	private static let maxTextureLength = 16384
+
+	/// A length in pixels that is safe to make a texture with.
+	private static func targetLength(_ length: Double) -> Int {
+		guard length.isFinite else { return 1 }
+		return Int(min(max(length.rounded(.up), 1), Double(maxTextureLength)))
+	}
+
 	private func makeTarget(width: Int, height: Int, format: MTLPixelFormat) -> MTLTexture? {
-		let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: max(1, width), height: max(1, height), mipmapped: false)
+		let width = min(max(1, width), RainRenderer.maxTextureLength)
+		let height = min(max(1, height), RainRenderer.maxTextureLength)
+		let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: false)
 		descriptor.usage = [.renderTarget, .shaderRead]
 		descriptor.storageMode = .private
 		return device.makeTexture(descriptor: descriptor)
@@ -750,6 +785,8 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 
 	private func pipeline(_ fragment: String, format: MTLPixelFormat, vertex: String = "fullscreenVertex", additive: Bool = false) -> MTLRenderPipelineState? {
 		let key = "\(vertex)/\(fragment)/\(format.rawValue)/\(additive)"
+		// A pipeline that failed to build is remembered too, so it is reported once rather
+		// than rebuilt on every pass of every frame.
 		if let cached = pipelines[key] {
 			return cached
 		}
@@ -774,6 +811,8 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 			return state
 		} catch {
 			NSLog("Digital Rain: could not build pipeline %@: %@", key, String(describing: error))
+			pipelines[key] = .some(nil)
+			resourceFailures.append("pipeline \(key)")
 			return nil
 		}
 	}
