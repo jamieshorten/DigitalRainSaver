@@ -132,6 +132,8 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	private var stripeTexture: MTLTexture
 	private var backgroundTexture: MTLTexture
 	private var camera: CameraCapture?
+	private var cameraAspectRatio: Float = 1
+	private var isActive = true
 
 	// The simulation's state. These "compute" textures hold the properties of the cells in the
 	// grid, and take turns being the source and destination of a "compute" shader. They are
@@ -206,6 +208,28 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	/// Restarts the simulation from the beginning (which replays the intro, if it is enabled).
 	func restart() {
 		needsSimulationReset = true
+	}
+
+	/// Tells the renderer whether its picture is being shown. While it isn't, the camera is
+	/// switched off.
+	func setActive(_ active: Bool) {
+		guard active != isActive else { return }
+		isActive = active
+		camera?.setRunning(active)
+	}
+
+	/// Frees the screen-sized textures, which are by far the largest thing the renderer
+	/// holds (well over 100 MB on a large display). They are made again when next needed.
+	func releaseRenderTargets() {
+		targetWidth = 0
+		targetHeight = 0
+		targetFormat = .invalid
+		rainOutput = nil
+		bloomOutput = nil
+		effectOutput = nil
+		highPassPyramid = []
+		hBlurPyramid = []
+		vBlurPyramid = []
 	}
 
 	/// Registers a click for the mirror effect. Coordinates are 0...1, origin at the bottom left.
@@ -419,7 +443,15 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 			extraTexture = backgroundTexture
 		case .mirror:
 			fragment = "mirrorFragment"
-			extraTexture = camera?.texture ?? blackTexture
+			if let frame = camera?.frame {
+				extraTexture = frame.texture
+				cameraAspectRatio = frame.aspectRatio
+				// Keep the camera's picture alive until the GPU has finished reading it
+				let backing = frame.backing
+				commandBuffer.addCompletedHandler { _ in _ = backing }
+			} else {
+				extraTexture = blackTexture
+			}
 		}
 		guard let p = pipeline(fragment, format: targetFormat) else { return rainOutput }
 		fullscreenPass(commandBuffer, target: effectOutput, pipeline: p, textures: [rainOutput, bloom, extraTexture], uniforms: &uniforms)
@@ -533,7 +565,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		u.glintIntensity = Float(c.glintIntensity)
 		u.msdfPxRange = 4
 		u.aspectRatio = aspectRatio
-		u.cameraAspectRatio = camera?.aspectRatio ?? 1
+		u.cameraAspectRatio = cameraAspectRatio
 		u.rippleType = c.rippleType.shaderValue
 		u.hasBaseTexture = c.baseTexture != .none ? 1 : 0
 		u.hasGlintTexture = c.glintTexture != .none ? 1 : 0
@@ -602,6 +634,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		if c.useCamera && c.effect == .mirror {
 			if camera == nil {
 				camera = CameraCapture(device: device)
+				camera?.setRunning(isActive)
 			}
 		} else {
 			camera = nil
