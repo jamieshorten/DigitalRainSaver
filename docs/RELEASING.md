@@ -90,6 +90,8 @@ rehearsal on GitHub and keeps the disk image as a build artifact.
 
 ## What is and isn't covered
 
+- Both bundles are universal (Apple silicon and Intel), though only Apple silicon has been
+  run directly: the Intel half has been run under Rosetta, not on an Intel Mac.
 - Both bundles are signed with the hardened runtime. The preview app carries one entitlement,
   for the camera (the mirror effect).
 - The notarization ticket is stapled to the disk image, so it opens without a network

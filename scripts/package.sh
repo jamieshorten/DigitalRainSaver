@@ -38,7 +38,15 @@ echo "==> Building $version"
 for scheme in DigitalRain DigitalRainPreview; do
 	xcodebuild -project DigitalRainSaver.xcodeproj -derivedDataPath build -quiet \
 		-scheme "$scheme" -configuration Release build \
-		MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}"
+		MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" \
+		ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO
+done
+# A release is for Apple silicon and Intel Macs alike
+for binary in "$saver/Contents/MacOS/Digital Rain" "$app/Contents/MacOS/Digital Rain Preview"; do
+	if [[ $(lipo -archs "$binary") != "x86_64 arm64" ]]; then
+		echo "Expected a universal binary, but $binary has: $(lipo -archs "$binary")" >&2
+		exit 1
+	fi
 done
 
 identity=${SIGNING_IDENTITY:-}
