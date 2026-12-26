@@ -88,6 +88,15 @@ Some options have plainer names here than in the original. Where they differ:
 | Arc across the screen | `isPolar` |
 | 16-bit color | `useHalfFloat` |
 
+## Installing a release
+
+Signed and notarized builds, when there are any, are on the
+[Releases page](https://github.com/jamieshorten/DigitalRainSaver/releases). Open the disk
+image and double-click **Digital Rain.saver**; macOS offers to install it. Then choose
+**Digital Rain** in System Settings › Screen Saver.
+
+[docs/RELEASING.md](docs/RELEASING.md) describes how releases are made.
+
 ## Building and installing
 
 You need a Mac running macOS 14 or later and full Xcode (the Command Line Tools alone can't
