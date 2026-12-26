@@ -1,23 +1,27 @@
 // Digital Rain — a Metal port of Rezmason's "matrix" (https://github.com/Rezmason/matrix).
 // AI-generated counterpart of js/camera.js: feeds the camera into the mirror effect.
 
-import AVFoundation
+@preconcurrency import AVFoundation
 import CoreVideo
 import Foundation
 import Metal
+import os
 
 /// Streams the default camera into a Metal texture.
 ///
 /// macOS terminates any process that asks for the camera without declaring why in its
 /// Info.plist. The system process that hosts screen savers makes no such declaration, so the
 /// camera is only ever started when the host app does (the preview app does; the saver cannot).
-final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+///
+/// Its state is guarded by a lock (the latest picture) and a queue (everything else), which
+/// is what makes it safe to share between threads.
+final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
 	static var isAvailableInThisProcess: Bool {
 		Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") != nil
 	}
 
 	/// One picture from the camera.
-	struct Frame {
+	struct Frame: @unchecked Sendable {
 		let texture: MTLTexture
 		let aspectRatio: Float
 		/// Owns the pixels behind `texture`. Whoever draws with the texture must hold on to
@@ -77,7 +81,7 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
 	private func configure() {
 		guard !isConfigured else { return }
 		guard let device = AVCaptureDevice.default(for: .video), let input = try? AVCaptureDeviceInput(device: device) else {
-			NSLog("Digital Rain: no camera available")
+			Logger.rain.notice("No camera available")
 			return
 		}
 		let output = AVCaptureVideoDataOutput()
@@ -90,14 +94,14 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
 		session.beginConfiguration()
 		guard session.canAddInput(input) else {
 			session.commitConfiguration()
-			NSLog("Digital Rain: the camera can't be used")
+			Logger.rain.error("The camera can't be used")
 			return
 		}
 		session.addInput(input)
 		guard session.canAddOutput(output) else {
 			session.removeInput(input)
 			session.commitConfiguration()
-			NSLog("Digital Rain: the camera can't be used")
+			Logger.rain.error("The camera can't be used")
 			return
 		}
 		session.addOutput(output)

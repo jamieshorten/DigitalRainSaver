@@ -42,6 +42,7 @@ private func fail(_ message: String) -> Int32 {
 	return 1
 }
 
+@MainActor
 private func runSnapshot(arguments: [String]) -> Int32 {
 	func value(_ flag: String) -> String? {
 		guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }

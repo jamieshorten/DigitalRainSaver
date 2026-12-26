@@ -60,7 +60,7 @@ private struct IntSliderRow: View {
 	var body: some View {
 		SliderRow(
 			label: label,
-			value: Binding(get: { Double(value) }, set: { value = Int($0.clamped(to: Double(range.lowerBound)...Double(range.upperBound)).rounded()) }),
+			value: Binding(get: { Double(value) }, set: { value = Int($0.rounded()).clamped(to: range) }),
 			range: Double(range.lowerBound)...Double(range.upperBound),
 			digits: 0,
 			help: help
@@ -76,7 +76,7 @@ private struct StepperRow: View {
 	var help: String?
 
 	private var clamped: Binding<Int> {
-		Binding(get: { value }, set: { value = min(max($0, range.lowerBound), range.upperBound) })
+		Binding(get: { value }, set: { value = $0.clamped(to: range) })
 	}
 
 	var body: some View {
@@ -505,7 +505,7 @@ private struct PaletteEditor: View {
 
 	private var gradient: Gradient {
 		let sorted = palette.sorted { $0.at < $1.at }
-		return Gradient(stops: sorted.map { Gradient.Stop(color: $0.color.swiftUIColor, location: $0.at.clamped(to: 0...1)) })
+		return Gradient(stops: sorted.map { Gradient.Stop(color: $0.color.swiftUIColor, location: $0.at.clamped(to: 0...1, fallback: 0)) })
 	}
 
 	var body: some View {

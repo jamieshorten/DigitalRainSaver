@@ -6,6 +6,7 @@ import Foundation
 import Metal
 import MediaAccessibility
 import MetalKit
+import os
 import QuartzCore
 import simd
 
@@ -92,9 +93,13 @@ struct CRTParams {
 enum RendererError: Error {
 	case noDevice
 	case noCommandQueue
-	case noShaderLibrary
+	case noShaderLibrary(Error)
+	/// Metal could not make something the renderer can't work without
+	case resourceCreationFailed
 }
 
+/// Draws the rain. Like the views it draws for, it is only used on the main thread.
+@MainActor
 final class RainRenderer: NSObject, MTKViewDelegate {
 	let device: MTLDevice
 
@@ -119,7 +124,16 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	private let linearSampler: MTLSamplerState
 	private let nearestSampler: MTLSamplerState
 	private let blackTexture: MTLTexture
-	private var pipelines: [String: MTLRenderPipelineState?] = [:]
+	private var pipelines: [PipelineKey: MTLRenderPipelineState?] = [:]
+
+	private struct PipelineKey: Hashable, CustomStringConvertible {
+		var vertex: String
+		var fragment: String
+		var format: MTLPixelFormat
+		var additive: Bool
+
+		var description: String { "\(vertex)/\(fragment)/\(format.rawValue)/\(additive)" }
+	}
 
 	// Resources derived from the configuration
 	private var configDirty = true
@@ -136,7 +150,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	private var cameraAspectRatio: Float = 1
 	private var isActive = true
 	private var reducesFlashing = RainRenderer.isFlashingReduced
-	private var accessibilityObservers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
+	private let observers = NotificationObservers()
 
 	// The simulation's state. These "compute" textures hold the properties of the cells in the
 	// grid, and take turns being the source and destination of a "compute" shader. They are
@@ -176,7 +190,12 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		guard let device = device ?? MTLCreateSystemDefaultDevice() else { throw RendererError.noDevice }
 		guard let queue = device.makeCommandQueue() else { throw RendererError.noCommandQueue }
 		let bundle = Bundle(for: RainRenderer.self)
-		guard let library = try? device.makeDefaultLibrary(bundle: bundle) else { throw RendererError.noShaderLibrary }
+		let library: MTLLibrary
+		do {
+			library = try device.makeDefaultLibrary(bundle: bundle)
+		} catch {
+			throw RendererError.noShaderLibrary(error)
+		}
 
 		self.device = device
 		self.queue = queue
@@ -189,12 +208,15 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		samplerDescriptor.tAddressMode = .clampToEdge
 		samplerDescriptor.minFilter = .linear
 		samplerDescriptor.magFilter = .linear
-		linearSampler = device.makeSamplerState(descriptor: samplerDescriptor)!
+		let linearSampler = device.makeSamplerState(descriptor: samplerDescriptor)
 		samplerDescriptor.minFilter = .nearest
 		samplerDescriptor.magFilter = .nearest
-		nearestSampler = device.makeSamplerState(descriptor: samplerDescriptor)!
-
-		blackTexture = RainRenderer.makeTexture(device: device, rgba: [0, 0, 0, 255], width: 1, height: 1)
+		guard let linearSampler, let nearestSampler = device.makeSamplerState(descriptor: samplerDescriptor),
+			let blackTexture = Self.makeTexture(device: device, rgba: [0, 0, 0, 255], width: 1, height: 1)
+		else { throw RendererError.resourceCreationFailed }
+		self.linearSampler = linearSampler
+		self.nearestSampler = nearestSampler
+		self.blackTexture = blackTexture
 		glyphMSDF = blackTexture
 		glintMSDF = blackTexture
 		baseTexture = blackTexture
@@ -206,22 +228,11 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		super.init()
 
 		// Follow the accessibility settings as they change
-		let update: @Sendable (Notification) -> Void = { [weak self] _ in
-			MainActor.assumeIsolated {
-				self?.reducesFlashing = RainRenderer.isFlashingReduced
-			}
+		let update: @MainActor () -> Void = { [weak self] in
+			self?.reducesFlashing = RainRenderer.isFlashingReduced
 		}
-		let workspace = NSWorkspace.shared.notificationCenter
-		accessibilityObservers = [
-			(workspace, workspace.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main, using: update)),
-			(.default, NotificationCenter.default.addObserver(forName: kMADimFlashingLightsChangedNotification as NSNotification.Name, object: nil, queue: .main, using: update)),
-		]
-	}
-
-	deinit {
-		for observer in accessibilityObservers {
-			observer.center.removeObserver(observer.token)
-		}
+		observers.add(NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, from: NSWorkspace.shared.notificationCenter, handler: update)
+		observers.add(kMADimFlashingLightsChangedNotification as Notification.Name, handler: update)
 	}
 
 	/// Whether the person has asked macOS for less motion or dimmer flashing lights. The
@@ -271,8 +282,8 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	func draw(in view: MTKView) {
 		let drawableSize = view.drawableSize
 		guard drawableSize.width >= 1, drawableSize.height >= 1 else { return }
-		let width = RainRenderer.targetLength(Double(drawableSize.width) * config.resolution)
-		let height = RainRenderer.targetLength(Double(drawableSize.height) * config.resolution)
+		let width = Self.targetLength(Double(drawableSize.width) * config.resolution)
+		let height = Self.targetLength(Double(drawableSize.height) * config.resolution)
 		guard let commandBuffer = queue.makeCommandBuffer() else { return }
 
 		let output = encodeFrame(commandBuffer, width: width, height: height, now: CACurrentMediaTime())
@@ -298,7 +309,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		for frame in 0..<max(1, frames) {
 			autoreleasepool {
 				guard let commandBuffer = queue.makeCommandBuffer() else { return }
-				let output = encodeFrame(commandBuffer, width: width, height: height, now: Double(frame) / Double(RainRenderer.simulationFPS), forceRender: true)
+				let output = encodeFrame(commandBuffer, width: width, height: height, now: Double(frame) / Double(Self.simulationFPS), forceRender: true)
 				if frame == max(1, frames) - 1, let output {
 					let pass = MTLRenderPassDescriptor()
 					pass.colorAttachments[0].texture = readable
@@ -335,11 +346,11 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		if useCRT {
 			var params = CRTParams()
 			params.outputSize = SIMD2<Float>(Float(target.width), Float(target.height))
-			params.intensity = Float(min(max(crt.intensity, 0), 1))
+			params.intensity = Float(crt.intensity)
 			params.curvature = Float(crt.curvature)
-			params.scanlines = Float(min(max(crt.scanlines, 0), 1))
-			params.scanlineCount = Float(max(crt.scanlineCount, 1))
-			params.mask = Float(min(max(crt.mask, 0), 1))
+			params.scanlines = Float(crt.scanlines)
+			params.scanlineCount = Float(crt.scanlineCount)
+			params.mask = Float(crt.mask)
 			params.aberration = Float(crt.aberration)
 			params.vignette = Float(crt.vignette)
 			params.flicker = Float(crt.flicker)
@@ -371,7 +382,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		if lastRenderTime.isNaN {
 			lastRenderTime = now
 		}
-		let shouldRender = forceRender || config.fps >= Double(RainRenderer.simulationFPS) || now - lastRenderTime >= frameInterval
+		let shouldRender = forceRender || config.fps >= Double(Self.simulationFPS) || now - lastRenderTime >= frameInterval
 		if shouldRender {
 			// Catch up in whole intervals. (The original loops here; this can't spin.)
 			let intervals = ((now - lastRenderTime) / frameInterval).rounded(.down)
@@ -383,10 +394,10 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		// Shader time is a 32-bit float, which gets coarser as it grows: after a day and a half
 		// the rain would visibly stutter. Wind the clock back every few hours instead. The rain
 		// rearranges itself for a moment when that happens, but never stops.
-		if now - startTime > RainRenderer.timeWrapInterval {
-			startTime += RainRenderer.timeWrapInterval
+		if now - startTime > Self.timeWrapInterval {
+			startTime += Self.timeWrapInterval
 			for index in clicks.indices {
-				clicks[index].z -= Float(RainRenderer.timeWrapInterval)
+				clicks[index].z -= Float(Self.timeWrapInterval)
 			}
 		}
 
@@ -438,12 +449,12 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		// Bloom
 		var bloom = blackTexture
 		let bloomEnabled = config.bloomSize > 0 && config.bloomStrength > 0
-		if bloomEnabled, let bloomOutput, highPassPyramid.count == RainRenderer.pyramidHeight,
+		if bloomEnabled, let bloomOutput, highPassPyramid.count == Self.pyramidHeight,
 			let highPass = pipeline("highPassFragment", format: targetFormat),
 			let blur = pipeline("blurFragment", format: targetFormat),
 			let combine = pipeline("combineFragment", format: targetFormat)
 		{
-			for i in 0..<RainRenderer.pyramidHeight {
+			for i in 0..<Self.pyramidHeight {
 				let source = i == 0 ? rainOutput : highPassPyramid[i - 1]
 				fullscreenPass(commandBuffer, target: highPassPyramid[i], pipeline: highPass, textures: [source], uniforms: &uniforms)
 				fullscreenPass(commandBuffer, target: hBlurPyramid[i], pipeline: blur, textures: [highPassPyramid[i]], uniforms: &uniforms, blurDirection: SIMD2<Float>(1, 0))
@@ -474,8 +485,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 				extraTexture = frame.texture
 				cameraAspectRatio = frame.aspectRatio
 				// Keep the camera's picture alive until the GPU has finished reading it
-				let backing = frame.backing
-				commandBuffer.addCompletedHandler { _ in _ = backing }
+				commandBuffer.addCompletedHandler { _ in _ = frame }
 			} else {
 				extraTexture = blackTexture
 			}
@@ -621,8 +631,8 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		let old = appliedConfig
 		appliedConfig = c
 
-		let rows = min(max(c.numColumns, 1), 1024)
-		let columns = min(max(Int((Double(rows) * effectiveDensity(c)).rounded(.down)), 1), 4096)
+		let rows = c.numColumns.clamped(to: 1...1024)
+		let columns = Int((Double(rows) * effectiveDensity(c)).rounded(.down)).clamped(to: 1...4096)
 		if columns != gridColumns || rows != gridRows {
 			gridColumns = columns
 			gridRows = rows
@@ -652,7 +662,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		case .customStripes: stripes = c.stripeColors.isEmpty ? RainConfig.transPrideStripes : c.stripeColors.map(\.color)
 		default: stripes = RainConfig.transPrideStripes
 		}
-		stripeTexture = RainRenderer.makeTexture(device: device, colors: stripes)
+		stripeTexture = Self.makeTexture(device: device, colors: stripes) ?? blackTexture
 
 		if c.effect == .image, old?.effect != .image || old?.backgroundImagePath != c.backgroundImagePath {
 			backgroundTexture = loadBackground(path: c.backgroundImagePath)
@@ -677,7 +687,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		if let url = resourceBundle.url(forResource: name, withExtension: "png"), let loaded = loadTexture(url: url) {
 			texture = loaded
 		} else {
-			NSLog("Digital Rain: missing texture %@", name)
+			Logger.rain.error("Missing texture \(name, privacy: .public)")
 			resourceFailures.append("texture \(name)")
 		}
 		imageCache[name] = texture
@@ -691,7 +701,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		do {
 			return try MTKTextureLoader(device: device).newTexture(URL: url, options: options)
 		} catch {
-			NSLog("Digital Rain: could not load %@: %@", url.lastPathComponent, String(describing: error))
+			Logger.rain.error("Could not load \(url.lastPathComponent, privacy: .public): \(error)")
 			return nil
 		}
 	}
@@ -709,21 +719,21 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 				let v = Double(y) / Double(size - 1)
 				let color = RainColor.hsl((0.55 + 0.45 * u + 0.15 * v).truncatingRemainder(dividingBy: 1), 0.75, 0.35 + 0.3 * (1 - v))
 				let i = (y * size + x) * 4
-				pixels[i] = UInt8(max(0, min(255, color.r * 255)))
-				pixels[i + 1] = UInt8(max(0, min(255, color.g * 255)))
-				pixels[i + 2] = UInt8(max(0, min(255, color.b * 255)))
+				pixels[i] = UInt8((color.r * 255).clamped(to: 0...255))
+				pixels[i + 1] = UInt8((color.g * 255).clamped(to: 0...255))
+				pixels[i + 2] = UInt8((color.b * 255).clamped(to: 0...255))
 			}
 		}
-		return RainRenderer.makeTexture(device: device, rgba: pixels, width: size, height: size)
+		return Self.makeTexture(device: device, rgba: pixels, width: size, height: size) ?? blackTexture
 	}
 
 	private func makePalette(_ stops: [PaletteStop]) -> MTLTexture {
-		RainRenderer.makeTexture(device: device, colors: RainRenderer.paletteColors(stops, size: RainRenderer.paletteSize))
+		Self.makeTexture(device: device, colors: Self.paletteColors(stops, size: Self.paletteSize)) ?? blackTexture
 	}
 
 	/// Port of makePalette in palettePass.js: the color sequence becomes a 1D gradient that
 	/// glyph brightness is mapped to. Returns `size` colors, or none if there are no stops.
-	static func paletteColors(_ stops: [PaletteStop], size: Int) -> [RainColor] {
+	nonisolated static func paletteColors(_ stops: [PaletteStop], size: Int) -> [RainColor] {
 		guard size > 0 else { return [] }
 		struct Entry {
 			var rgb: RainColor
@@ -731,7 +741,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		}
 		// Sort the gradient, capping the ends
 		var entries = stops.sorted { $0.at < $1.at }.map {
-			Entry(rgb: $0.color, index: Int(($0.at.clamped(to: 0...1) * Double(size - 1)).rounded(.down)))
+			Entry(rgb: $0.color, index: Int(($0.at.clamped(to: 0...1, fallback: 0) * Double(size - 1)).rounded(.down)))
 		}
 		guard let first = entries.first, let last = entries.last else { return [] }
 		entries.insert(Entry(rgb: first.rgb, index: 0), at: 0)
@@ -757,25 +767,31 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		return colors
 	}
 
-	private static func makeTexture(device: MTLDevice, colors: [RainColor]) -> MTLTexture {
+	private static func makeTexture(device: MTLDevice, colors: [RainColor]) -> MTLTexture? {
 		let colors = colors.isEmpty ? [RainColor.black] : colors
 		var pixels = [UInt8]()
 		pixels.reserveCapacity(colors.count * 4)
 		for color in colors {
 			for component in [color.r, color.g, color.b] {
-				pixels.append(UInt8(max(0, min(255, (component * 255).rounded(.down)))))
+				pixels.append(UInt8((component * 255).rounded(.down).clamped(to: 0...255)))
 			}
 			pixels.append(255)
 		}
 		return makeTexture(device: device, rgba: pixels, width: colors.count, height: 1)
 	}
 
-	private static func makeTexture(device: MTLDevice, rgba: [UInt8], width: Int, height: Int) -> MTLTexture {
+	/// Returns nil if Metal can't make the texture, which can happen when memory is short or
+	/// the GPU has gone away. Callers fall back to a black texture: a dull picture is better
+	/// than bringing down the process that hosts the screen saver.
+	private static func makeTexture(device: MTLDevice, rgba: [UInt8], width: Int, height: Int) -> MTLTexture? {
+		precondition(rgba.count == width * height * 4)
 		let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: width, height: height, mipmapped: false)
 		descriptor.usage = .shaderRead
-		let texture = device.makeTexture(descriptor: descriptor)!
+		guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
 		rgba.withUnsafeBytes { bytes in
-			texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0, withBytes: bytes.baseAddress!, bytesPerRow: width * 4)
+			if let address = bytes.baseAddress {
+				texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0, withBytes: address, bytesPerRow: width * 4)
+			}
 		}
 		return texture
 	}
@@ -786,12 +802,12 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	/// A length in pixels that is safe to make a texture with.
 	private static func targetLength(_ length: Double) -> Int {
 		guard length.isFinite else { return 1 }
-		return Int(min(max(length.rounded(.up), 1), Double(maxTextureLength)))
+		return Int(length.rounded(.up).clamped(to: 1...Double(maxTextureLength)))
 	}
 
 	private func makeTarget(width: Int, height: Int, format: MTLPixelFormat) -> MTLTexture? {
-		let width = min(max(1, width), RainRenderer.maxTextureLength)
-		let height = min(max(1, height), RainRenderer.maxTextureLength)
+		let width = width.clamped(to: 1...Self.maxTextureLength)
+		let height = height.clamped(to: 1...Self.maxTextureLength)
 		let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: false)
 		descriptor.usage = [.renderTarget, .shaderRead]
 		descriptor.storageMode = .private
@@ -813,7 +829,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		// A pyramid is just an array of textures, where each is half the width
 		// and half the height of the one below it. They can be lower resolution than the screen.
 		func makePyramid() -> [MTLTexture] {
-			(0..<RainRenderer.pyramidHeight).compactMap { level in
+			(0..<Self.pyramidHeight).compactMap { level in
 				let scale = config.bloomSize / pow(2, Double(level))
 				return makeTarget(width: Int(Double(width) * scale), height: Int(Double(height) * scale), format: format)
 			}
@@ -848,14 +864,14 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	}
 
 	private func pipeline(_ fragment: String, format: MTLPixelFormat, vertex: String = "fullscreenVertex", additive: Bool = false) -> MTLRenderPipelineState? {
-		let key = "\(vertex)/\(fragment)/\(format.rawValue)/\(additive)"
+		let key = PipelineKey(vertex: vertex, fragment: fragment, format: format, additive: additive)
 		// A pipeline that failed to build is remembered too, so it is reported once rather
 		// than rebuilt on every pass of every frame.
 		if let cached = pipelines[key] {
 			return cached
 		}
 		let descriptor = MTLRenderPipelineDescriptor()
-		descriptor.label = key
+		descriptor.label = key.description
 		descriptor.vertexFunction = library.makeFunction(name: vertex)
 		descriptor.fragmentFunction = library.makeFunction(name: fragment)
 		descriptor.colorAttachments[0].pixelFormat = format
@@ -874,7 +890,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 			pipelines[key] = state
 			return state
 		} catch {
-			NSLog("Digital Rain: could not build pipeline %@: %@", key, String(describing: error))
+			Logger.rain.error("Could not build pipeline \(key.description, privacy: .public): \(error)")
 			pipelines[key] = .some(nil)
 			resourceFailures.append("pipeline \(key)")
 			return nil

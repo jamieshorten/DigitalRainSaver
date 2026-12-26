@@ -205,7 +205,7 @@ enum RippleType: String, Codable, CaseIterable, Identifiable {
 }
 
 enum RainVersion: String, Codable, CaseIterable, Identifiable {
-	case classic, threeD = "3d", megacity, neomatrixology, operator_ = "operator", nightmare, paradise
+	case classic, threeD = "3d", megacity, neomatrixology, `operator`, nightmare, paradise
 	case resurrections, trinity, morpheus, bugs, palimpsest, twilight
 
 	var id: String { rawValue }
@@ -216,7 +216,7 @@ enum RainVersion: String, Codable, CaseIterable, Identifiable {
 		case .threeD: return "3D"
 		case .megacity: return "Megacity"
 		case .neomatrixology: return "Neomatrixology"
-		case .operator_: return "Operator (1999)"
+		case .operator: return "Operator (1999)"
 		case .nightmare: return "Nightmare"
 		case .paradise: return "Paradise"
 		case .resurrections: return "Resurrections (2021)"
@@ -225,6 +225,19 @@ enum RainVersion: String, Codable, CaseIterable, Identifiable {
 		case .bugs: return "Bugs"
 		case .palimpsest: return "Palimpsest"
 		case .twilight: return "Twilight"
+		}
+	}
+}
+
+// MARK: - Lenient decoding
+
+extension KeyedDecodingContainer {
+	/// Reads a value if it is there and makes sense, and otherwise leaves `value` as it was.
+	/// Saved settings are read this way, so that one missing or unreadable option (after an
+	/// update that adds or changes one, say) doesn't discard all the others.
+	func decode<T: Decodable>(_ key: Key, into value: inout T) {
+		if let decoded = try? decodeIfPresent(T.self, forKey: key) {
+			value = decoded
 		}
 	}
 }
@@ -249,9 +262,7 @@ struct CRTSettings: Codable, Equatable {
 	init(from decoder: Decoder) throws {
 		let c = try decoder.container(keyedBy: CodingKeys.self)
 		func get<T: Decodable>(_ key: CodingKeys, _ current: inout T) {
-			if let value = try? c.decodeIfPresent(T.self, forKey: key) {
-				current = value
-			}
+			c.decode(key, into: &current)
 		}
 		get(.enabled, &enabled)
 		get(.intensity, &intensity)
@@ -360,9 +371,7 @@ extension RainConfig {
 	init(from decoder: Decoder) throws {
 		let c = try decoder.container(keyedBy: CodingKeys.self)
 		func get<T: Decodable>(_ key: CodingKeys, _ current: inout T) {
-			if let value = try? c.decodeIfPresent(T.self, forKey: key) {
-				current = value
-			}
+			c.decode(key, into: &current)
 		}
 		self.init()
 		get(.version, &version)
@@ -393,7 +402,7 @@ extension RainConfig {
 		get(.effect, &effect)
 		get(.palette, &palette)
 		get(.stripeColors, &stripeColors)
-		backgroundImagePath = (try? c.decodeIfPresent(String.self, forKey: .backgroundImagePath)) ?? nil
+		backgroundImagePath = try? c.decodeIfPresent(String.self, forKey: .backgroundImagePath)
 		get(.backgroundColor, &backgroundColor)
 		get(.isolateCursor, &isolateCursor)
 		get(.cursorColor, &cursorColor)
@@ -428,17 +437,9 @@ extension RainConfig {
 
 // MARK: - Safe values
 
-extension Double {
-	/// This value limited to a range. Anything that isn't a number becomes `fallback`.
-	func clamped(to range: ClosedRange<Double>, fallback: Double? = nil) -> Double {
-		guard isFinite else { return fallback ?? range.lowerBound }
-		return Swift.min(Swift.max(self, range.lowerBound), range.upperBound)
-	}
-}
-
 extension RainColor {
 	var sanitized: RainColor {
-		RainColor(r.clamped(to: 0...1), g.clamped(to: 0...1), b.clamped(to: 0...1))
+		RainColor(r.clamped(to: 0...1, fallback: 0), g.clamped(to: 0...1, fallback: 0), b.clamped(to: 0...1, fallback: 0))
 	}
 }
 
@@ -470,7 +471,7 @@ extension RainConfig {
 		let d = RainConfig()
 		var c = self
 
-		c.numColumns = Swift.min(Swift.max(numColumns, 1), 500)
+		c.numColumns = numColumns.clamped(to: 1...500)
 		c.glyphRotation = glyphRotation.clamped(to: -3600...3600, fallback: d.glyphRotation)
 		c.glyphHeightToWidth = glyphHeightToWidth.clamped(to: 0.1...10, fallback: d.glyphHeightToWidth)
 		c.glyphVerticalSpacing = glyphVerticalSpacing.clamped(to: 0.1...10, fallback: d.glyphVerticalSpacing)
@@ -479,7 +480,7 @@ extension RainConfig {
 		c.animationSpeed = animationSpeed.clamped(to: -10...10, fallback: d.animationSpeed)
 		c.fallSpeed = fallSpeed.clamped(to: -10...10, fallback: d.fallSpeed)
 		c.cycleSpeed = cycleSpeed.clamped(to: 0...10, fallback: d.cycleSpeed)
-		c.cycleFrameSkip = Swift.min(Swift.max(cycleFrameSkip, 1), 1000)
+		c.cycleFrameSkip = cycleFrameSkip.clamped(to: 1...1000)
 		// A length of zero would divide by zero in the raindrop shader
 		c.raindropLength = raindropLength.clamped(to: 0.01...100, fallback: d.raindropLength)
 		c.brightnessDecay = brightnessDecay.clamped(to: 0...1, fallback: d.brightnessDecay)
@@ -490,7 +491,7 @@ extension RainConfig {
 		c.density = density.clamped(to: 0.05...8, fallback: d.density)
 
 		c.palette = palette.prefix(RainConfig.maxPaletteStops).map {
-			PaletteStop($0.color.sanitized, at: $0.at.clamped(to: 0...1))
+			PaletteStop($0.color.sanitized, at: $0.at.clamped(to: 0...1, fallback: 0))
 		}
 		if c.palette.isEmpty {
 			c.palette = d.palette
@@ -565,7 +566,7 @@ extension RainConfig {
 			c.cursorColor = .hsl(0.167, 1, 0.75)
 			c.cursorIntensity = 2
 
-		case .operator_:
+		case .operator:
 			c.cursorColor = .hsl(0.375, 1, 0.66)
 			c.cursorIntensity = 3
 			c.bloomSize = 0.6

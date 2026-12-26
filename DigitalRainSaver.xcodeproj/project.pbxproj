@@ -28,6 +28,7 @@
 		32F29AFF09D90009C7578179 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 54BC69E54FF29A1532EC18FC /* MetalKit.framework */; };
 		36EF976EF5E93CB66F5D72A5 /* gtarg_tenretniolleh_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */; };
 		38B4F73C7BF53568DD4B3331 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = EA5F94CA40969D425F6F6996 /* thumbnail.png */; };
+		3D617B82CDC1C6C13AE4FD8C /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7949723DC385CED46C1C59 /* Support.swift */; };
 		3F394E28BB2F07D5AFBDB3E3 /* gtarg_tenretniolleh_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */; };
 		4803C6E3C648BAB12B4E1110 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371D8D9BA91293D34AFDF021 /* Renderer.swift */; };
 		502398A6319C7A667D938137 /* RainMetalViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 142FC17A2261B85398FE0F05 /* RainMetalViewTests.swift */; };
@@ -57,6 +58,7 @@
 		8C96366F73ACB5B41C162478 /* SaverBundleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B994377381C29A3F775BC8F /* SaverBundleTests.swift */; };
 		92A78A84D50E7BBFAFD4EDD7 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = EA5F94CA40969D425F6F6996 /* thumbnail.png */; };
 		92D8E7FE08C5FC4559830A92 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A38560EADE7A31264B5BF46 /* SettingsView.swift */; };
+		94E32805571F5817854A931A /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7949723DC385CED46C1C59 /* Support.swift */; };
 		973D1D7377FEC1720B39F2F9 /* gothic_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 40149695C50638BED38E1575 /* gothic_msdf.png */; };
 		9842D3FB0AA36DC4AA40D895 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = EA5F94CA40969D425F6F6996 /* thumbnail.png */; };
 		9A23678E482BD5CB4C1AAD36 /* matrixcode_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D1A02343C0EF95B74FF5B90 /* matrixcode_msdf.png */; };
@@ -78,6 +80,7 @@
 		BC0C70481AE30FB43EED20D0 /* neomatrixology_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 2418B817CE8BAACD1F5615E1 /* neomatrixology_msdf.png */; };
 		BF462CD4E8BECC206ED09389 /* megacity_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 1C1847018F765A7531B6095E /* megacity_msdf.png */; };
 		BF96CC1BC62C32967E3FAE7E /* LICENSE-Rezmason-matrix.txt in Resources */ = {isa = PBXBuildFile; fileRef = 688F0FD3C2E326CC206EC912 /* LICENSE-Rezmason-matrix.txt */; };
+		C02045732A1FDB6875AD58B5 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7949723DC385CED46C1C59 /* Support.swift */; };
 		C07A901C2B37B9972FA2A4CC /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371D8D9BA91293D34AFDF021 /* Renderer.swift */; };
 		C1E1536372F98B20719D72E6 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371D8D9BA91293D34AFDF021 /* Renderer.swift */; };
 		C6CEFEB9FB3D85A8D6B45E02 /* sand.png in Resources */ = {isa = PBXBuildFile; fileRef = 3D47F65ACF96BBCFE42CBE9C /* sand.png */; };
@@ -150,6 +153,7 @@
 		AC9186B2BB5FC6D5EF56B796 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
 		BE25354CDC993C9AF7ABFCBF /* RainSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainSettings.swift; sourceTree = "<group>"; };
 		C8E3E749D96FBD2CACBBFB67 /* CameraCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCapture.swift; sourceTree = "<group>"; };
+		CB7949723DC385CED46C1C59 /* Support.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support.swift; sourceTree = "<group>"; };
 		DAA2DA149FC4AD763B2B0FAA /* huberfish_a_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = huberfish_a_msdf.png; sourceTree = "<group>"; };
 		DDE076799CBA1D41DA0713E0 /* resurrections_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = resurrections_msdf.png; sourceTree = "<group>"; };
 		EA5F94CA40969D425F6F6996 /* thumbnail.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = thumbnail.png; sourceTree = "<group>"; };
@@ -305,6 +309,7 @@
 				371D8D9BA91293D34AFDF021 /* Renderer.swift */,
 				7A38560EADE7A31264B5BF46 /* SettingsView.swift */,
 				F3417960888A13A29B5CF8F0 /* Shaders.metal */,
+				CB7949723DC385CED46C1C59 /* Support.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -511,6 +516,7 @@
 				8A3B77504B626D9262136D75 /* SettingsView.swift in Sources */,
 				81571D66D0FB6F443F7C863D /* ShaderLayoutTests.swift in Sources */,
 				5B5A59FDE1CC534F423E6799 /* Shaders.metal in Sources */,
+				C02045732A1FDB6875AD58B5 /* Support.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -525,6 +531,7 @@
 				C07A901C2B37B9972FA2A4CC /* Renderer.swift in Sources */,
 				92D8E7FE08C5FC4559830A92 /* SettingsView.swift in Sources */,
 				E6D94591A072D2E745BEA7BD /* Shaders.metal in Sources */,
+				94E32805571F5817854A931A /* Support.swift in Sources */,
 				AC7F82F667D65132D3D7D855 /* main.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -541,6 +548,7 @@
 				C1E1536372F98B20719D72E6 /* Renderer.swift in Sources */,
 				88CE211A80AD646E561D009F /* SettingsView.swift in Sources */,
 				57D817B8644FDFE1FE85B850 /* Shaders.metal in Sources */,
+				3D617B82CDC1C6C13AE4FD8C /* Support.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -637,7 +645,7 @@
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -733,7 +741,7 @@
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};

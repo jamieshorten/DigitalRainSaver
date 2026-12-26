@@ -2,6 +2,7 @@
 
 import Combine
 import Foundation
+import os
 
 /// Loads and saves the configuration, and publishes edits to the settings UI.
 final class RainSettings: ObservableObject {
@@ -32,7 +33,7 @@ final class RainSettings: ObservableObject {
 		do {
 			return try JSONDecoder().decode(RainConfig.self, from: data)
 		} catch {
-			NSLog("Digital Rain: saved settings could not be read, using the defaults: %@", String(describing: error))
+			Logger.rain.error("Saved settings could not be read, using the defaults: \(error)")
 			return RainConfig.preset(.classic)
 		}
 	}
@@ -43,7 +44,7 @@ final class RainSettings: ObservableObject {
 			defaults.set(data, forKey: RainSettings.defaultsKey)
 			defaults.synchronize()
 		} catch {
-			NSLog("Digital Rain: settings could not be saved: %@", String(describing: error))
+			Logger.rain.error("Settings could not be saved: \(error)")
 			return
 		}
 		removeImportedImages(except: config.backgroundImagePath)
@@ -125,7 +126,7 @@ final class RainSettings: ObservableObject {
 			config.backgroundImagePath = destination.path
 			return true
 		} catch {
-			NSLog("Digital Rain: could not import image: %@", String(describing: error))
+			Logger.rain.error("Could not import image: \(error)")
 			return false
 		}
 	}
