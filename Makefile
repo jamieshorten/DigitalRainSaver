@@ -7,7 +7,7 @@ PRODUCTS = build/Build/Products/Release
 SAVER = Digital Rain.saver
 INSTALL_DIR = $(HOME)/Library/Screen Savers
 
-.PHONY: saver preview run install uninstall project clean
+.PHONY: saver preview run test install uninstall project clean
 
 saver:
 	$(XCODEBUILD) -scheme DigitalRain -configuration Release build
@@ -17,6 +17,9 @@ preview:
 
 run: preview
 	open "$(PRODUCTS)/Digital Rain Preview.app"
+
+test:
+	$(XCODEBUILD) -scheme DigitalRainTests -destination 'platform=macOS' test
 
 install: saver
 	mkdir -p "$(INSTALL_DIR)"

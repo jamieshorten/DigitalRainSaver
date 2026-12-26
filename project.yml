@@ -73,3 +73,48 @@ targets:
     dependencies:
       - sdk: Metal.framework
       - sdk: MetalKit.framework
+
+  # Unit and rendering tests. They compile the shared sources directly, so they need no
+  # host app; the saver is built alongside so that the bundle test can load it.
+  DigitalRainTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Sources/Shared
+      - Tests
+      - path: Resources/Assets
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamieshorten.DigitalRainTests
+        GENERATE_INFOPLIST_FILE: YES
+        COMBINE_HIDPI_IMAGES: NO
+    dependencies:
+      - target: DigitalRain
+        link: false
+        embed: false
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: ScreenSaver.framework
+
+schemes:
+  DigitalRain:
+    build:
+      targets:
+        DigitalRain: all
+  DigitalRainPreview:
+    build:
+      targets:
+        DigitalRainPreview: all
+    run:
+      config: Debug
+  DigitalRainTests:
+    build:
+      targets:
+        DigitalRainTests: [test]
+        DigitalRain: [test]
+    test:
+      targets:
+        - DigitalRainTests
+      environmentVariables:
+        MTL_DEBUG_LAYER: "1"
