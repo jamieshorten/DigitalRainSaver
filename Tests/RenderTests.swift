@@ -148,6 +148,11 @@ struct RenderTests {
 			config { $0.bloomSize = 0.9 },
 			config { $0.effect = .none; $0.useHalfFloat = true },
 			.preset(.trinity),
+			// The CRT effect needs the picture in a texture first; without it the picture
+			// is drawn straight to its destination
+			config { $0.crt.enabled = true; $0.crt.intensity = 1 },
+			.preset(.classic),
+			config { $0.crt.enabled = true; $0.crt.intensity = 0.5; $0.effect = .pride },
 		]
 		let renderer = try RainRenderer(config: steps[0])
 		for step in steps {

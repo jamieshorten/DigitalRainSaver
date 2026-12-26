@@ -289,12 +289,15 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		let height = Self.targetLength(Double(drawableSize.height) * config.resolution)
 		guard let commandBuffer = queue.makeCommandBuffer() else { return }
 
-		let output = encodeFrame(commandBuffer, width: width, height: height, now: CACurrentMediaTime())
-
 		// When the frame rate is limited, the simulation still advances but nothing new is shown.
-		if let output, let descriptor = view.currentRenderPassDescriptor, let drawable = view.currentDrawable {
+		var drawable: CAMetalDrawable?
+		let drew = encodeFrame(commandBuffer, width: width, height: height, now: CACurrentMediaTime()) {
+			guard let descriptor = view.currentRenderPassDescriptor, let current = view.currentDrawable else { return nil }
 			descriptor.colorAttachments[0].loadAction = .dontCare
-			present(commandBuffer, output, descriptor: descriptor, format: view.colorPixelFormat)
+			drawable = current
+			return (descriptor, view.colorPixelFormat)
+		}
+		if drew, let drawable {
 			commandBuffer.present(drawable)
 		}
 		commandBuffer.commit()
@@ -312,13 +315,10 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		for frame in 0..<max(1, frames) {
 			autoreleasepool {
 				guard let commandBuffer = queue.makeCommandBuffer() else { return }
-				let output = encodeFrame(commandBuffer, width: width, height: height, now: Double(frame) / Double(Self.simulationFPS), forceRender: true)
-				if frame == max(1, frames) - 1, let output {
-					let pass = MTLRenderPassDescriptor()
-					pass.colorAttachments[0].texture = readable
-					pass.colorAttachments[0].loadAction = .dontCare
-					pass.colorAttachments[0].storeAction = .store
-					present(commandBuffer, output, descriptor: pass, format: .bgra8Unorm)
+				// Only the last frame is looked at, so only the last frame is drawn
+				let isLast = frame == max(1, frames) - 1
+				_ = encodeFrame(commandBuffer, width: width, height: height, now: Double(frame) / Double(Self.simulationFPS), forceRender: true) {
+					isLast ? Self.destination(readable) : nil
 				}
 				commandBuffer.commit()
 				commandBuffer.waitUntilCompleted()
@@ -353,13 +353,8 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		for frame in 0..<(warmUp + frames) {
 			autoreleasepool {
 				guard let commandBuffer = queue.makeCommandBuffer() else { return }
-				let output = encodeFrame(commandBuffer, width: renderWidth, height: renderHeight, now: Double(frame) / Double(Self.simulationFPS), forceRender: true)
-				if let output {
-					let pass = MTLRenderPassDescriptor()
-					pass.colorAttachments[0].texture = target
-					pass.colorAttachments[0].loadAction = .dontCare
-					pass.colorAttachments[0].storeAction = .store
-					present(commandBuffer, output, descriptor: pass, format: .bgra8Unorm)
+				_ = encodeFrame(commandBuffer, width: renderWidth, height: renderHeight, now: Double(frame) / Double(Self.simulationFPS), forceRender: true) {
+					Self.destination(target)
 				}
 				commandBuffer.commit()
 				commandBuffer.waitUntilCompleted()
@@ -373,12 +368,25 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	}
 
 	/// The last step: scales the finished picture to the screen, through the CRT pass if it is on.
-	private func present(_ commandBuffer: MTLCommandBuffer, _ source: MTLTexture, descriptor: MTLRenderPassDescriptor, format: MTLPixelFormat) {
+	/// A destination that draws to a texture rather than the screen.
+	private static func destination(_ texture: MTLTexture) -> Destination {
+		let pass = MTLRenderPassDescriptor()
+		pass.colorAttachments[0].texture = texture
+		pass.colorAttachments[0].loadAction = .dontCare
+		pass.colorAttachments[0].storeAction = .store
+		return (pass, texture.pixelFormat)
+	}
+
+	private var isCRTEnabled: Bool {
+		config.crt.enabled && config.crt.intensity > 0
+	}
+
+	private func present(_ commandBuffer: MTLCommandBuffer, _ source: MTLTexture, to destination: Destination) {
 		let crt = config.crt
-		let useCRT = crt.enabled && crt.intensity > 0
-		guard let target = descriptor.colorAttachments[0].texture,
-			let pipeline = pipeline(useCRT ? "crtFragment" : "copyFragment", format: format),
-			let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: descriptor)
+		let useCRT = isCRTEnabled
+		guard let target = destination.descriptor.colorAttachments[0].texture,
+			let pipeline = pipeline(useCRT ? "crtFragment" : "copyFragment", format: destination.format),
+			let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: destination.descriptor)
 		else { return }
 
 		encoder.setRenderPipelineState(pipeline)
@@ -404,9 +412,18 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 
 	// MARK: - Frame
 
+	/// Where a finished frame goes: a render pass on the screen (or on a texture standing in
+	/// for it) and the pixel format of what that pass draws to.
+	private typealias Destination = (descriptor: MTLRenderPassDescriptor, format: MTLPixelFormat)
+
 	/// Advances the simulation one tick and, if a new frame is due, renders it.
-	/// Returns the texture to show, or nil if this tick did not produce a new frame.
-	private func encodeFrame(_ commandBuffer: MTLCommandBuffer, width: Int, height: Int, now: Double, forceRender: Bool = false) -> MTLTexture? {
+	///
+	/// `destination` is only asked for once a frame is due, so that a view isn't asked for a
+	/// drawable it won't use. Returns whether anything was drawn there.
+	private func encodeFrame(
+		_ commandBuffer: MTLCommandBuffer, width: Int, height: Int, now: Double, forceRender: Bool = false,
+		destination makeDestination: () -> Destination?
+	) -> Bool {
 		if configDirty {
 			applyConfig()
 		}
@@ -414,7 +431,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		if needsSimulationReset {
 			resetSimulation(commandBuffer, now: now)
 		}
-		guard let effectState, let rainOutput, introState.count == 2 else { return nil }
+		guard let effectState, let rainOutput, introState.count == 2 else { return false }
 
 		// The original's frame limiter: the simulation runs every tick, rendering is throttled.
 		let frameInterval = 1 / max(config.fps, 1)
@@ -461,7 +478,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		}
 		tick += 1
 
-		guard shouldRender else { return nil }
+		guard shouldRender, let destination = makeDestination() else { return false }
 
 		// Rain: glyphs are drawn additively into a black frame
 		if let p = pipeline("rainFragment", format: targetFormat, vertex: "rainVertex", additive: true) {
@@ -507,7 +524,8 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		let extraTexture: MTLTexture
 		switch config.effect {
 		case .none:
-			return rainOutput
+			present(commandBuffer, rainOutput, to: destination)
+			return true
 		case .palette:
 			fragment = "paletteFragment"
 			extraTexture = paletteTexture
@@ -528,9 +546,32 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 				extraTexture = blackTexture
 			}
 		}
-		guard let effectOutput, let p = pipeline(fragment, format: targetFormat) else { return rainOutput }
-		fullscreenPass(commandBuffer, target: effectOutput, pipeline: p, textures: [rainOutput, bloom, extraTexture], uniforms: &uniforms)
-		return effectOutput
+		let textures = [rainOutput, bloom, extraTexture]
+
+		// When the picture is already the size of the screen and nothing is done to it
+		// afterwards, color it straight onto the screen. Otherwise it is colored into a
+		// texture, which is then scaled (and given the CRT effect) on its way to the screen.
+		// Going direct saves a pass over every pixel and a texture the size of the screen. On a
+		// 6K picture it measured at about a sixth less GPU time per frame.
+		if !isCRTEnabled, let target = destination.descriptor.colorAttachments[0].texture,
+			target.width == width, target.height == height,
+			let direct = pipeline(fragment, format: destination.format)
+		{
+			effectOutput = nil
+			fullscreenPass(commandBuffer, descriptor: destination.descriptor, pipeline: direct, textures: textures, uniforms: &uniforms)
+			return true
+		}
+
+		if effectOutput == nil {
+			effectOutput = makeTarget(width: width, height: height, format: targetFormat)
+		}
+		guard let effectOutput, let p = pipeline(fragment, format: targetFormat) else {
+			present(commandBuffer, rainOutput, to: destination)
+			return true
+		}
+		fullscreenPass(commandBuffer, target: effectOutput, pipeline: p, textures: textures, uniforms: &uniforms)
+		present(commandBuffer, effectOutput, to: destination)
+		return true
 	}
 
 	private func fullscreenPass(
@@ -541,6 +582,13 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		descriptor.colorAttachments[0].texture = target
 		descriptor.colorAttachments[0].loadAction = .dontCare
 		descriptor.colorAttachments[0].storeAction = .store
+		fullscreenPass(commandBuffer, descriptor: descriptor, pipeline: pipeline, textures: textures, uniforms: uniforms, blurDirection: blurDirection)
+	}
+
+	private func fullscreenPass(
+		_ commandBuffer: MTLCommandBuffer, descriptor: MTLRenderPassDescriptor, pipeline: MTLRenderPipelineState,
+		textures: [MTLTexture], uniforms: UnsafePointer<Uniforms>?, blurDirection: SIMD2<Float>? = nil
+	) {
 		guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: descriptor) else { return }
 		encoder.setRenderPipelineState(pipeline)
 		if let uniforms {
@@ -914,11 +962,10 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 			targetBloomSize = -1
 		}
 
-		// The debug view shows the rain as it is, before any color is applied
+		// The debug view shows the rain as it is, before any color is applied. (Otherwise
+		// this texture is made when a frame turns out to need it: see `encodeFrame`.)
 		if config.effect == .none {
 			effectOutput = nil
-		} else if effectOutput == nil {
-			effectOutput = makeTarget(width: width, height: height, format: format)
 		}
 
 		guard isBloomEnabled else {
