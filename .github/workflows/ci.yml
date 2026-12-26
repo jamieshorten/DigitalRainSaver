@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch or pull request replaces a run still in progress
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show the Xcode in use
+        run: xcodebuild -version
+
+      # The shaders need Apple's Metal compiler, which recent Xcodes download separately
+      - name: Get the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Build the screen saver
+        run: make saver
+
+      - name: Build the preview app
+        run: make preview
+
+      # The same as `make test`, but showing the result of the run and anything skipped
+      # or failed, which the quiet build hides
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild -project DigitalRainSaver.xcodeproj -derivedDataPath build \
+            -scheme DigitalRainTests -destination 'platform=macOS' test 2>&1 \
+            | tee test.log \
+            | grep -E "^✘|^✔ Test run|(Suite|Test) .* skipped|^\*\* TEST|^/.*error:"
+
+      - name: Keep the test log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log
+          path: test.log
+          if-no-files-found: ignore
+
+      # Renders a frame without a window, as a check that the built app can draw at all
+      - name: Render a snapshot
+        run: |
+          "build/Build/Products/Release/Digital Rain Preview.app/Contents/MacOS/Digital Rain Preview" \
+            --snapshot snapshot.png --frames 120 --size 800x500
+
+      - name: Keep the snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot
+          path: snapshot.png
+          if-no-files-found: ignore

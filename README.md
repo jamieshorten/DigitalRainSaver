@@ -1,5 +1,7 @@
 # DigitalRainSaver
 
+[![CI](https://github.com/jamieshorten/DigitalRainSaver/actions/workflows/ci.yml/badge.svg)](https://github.com/jamieshorten/DigitalRainSaver/actions/workflows/ci.yml)
+
 A Matrix "digital rain" screen saver for macOS, rendered natively with Metal.
 
 ![The classic version of the rain](docs/screenshot.png)
@@ -14,9 +16,10 @@ fonts, color grading, presets and options — from WebGL to a macOS screen saver
 **The conversion is AI-generated.** The Swift and Metal code in this repository was written by
 an AI coding assistant (Anthropic's Claude, via Claude Code) by translating Rezmason's JavaScript
 and GLSL, at the direction of the repository owner. It has been checked by rendering every
-version and effect and comparing them by eye against the original, but it has not been reviewed
-line by line by a person, and it is not affiliated with or endorsed by Rezmason. If something
-looks wrong here, assume the mistake is in the conversion, not in the original.
+version and effect and comparing them by eye against the original, and it has automated tests,
+which were also written by the AI. It has not been reviewed line by line by a person, and it is
+not affiliated with or endorsed by Rezmason. If something looks wrong here, assume the mistake
+is in the conversion, not in the original.
 
 If you enjoy this, go and star [the original](https://github.com/Rezmason/matrix), and read its
 README: it explains how the effect works and why it looks the way it does.
@@ -102,6 +105,9 @@ You can also open `DigitalRainSaver.xcodeproj` in Xcode and build either scheme.
 file is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen);
 after adding or removing source files, run `make project`.
 
+Every pull request and every push to `main` is built and tested by GitHub Actions
+(`.github/workflows/ci.yml`).
+
 The build is signed ad hoc, for use on the Mac that built it. To give the saver to someone
 else, sign it with a Developer ID and notarize it.
 
@@ -155,7 +161,12 @@ to draw a frame at the given size, and how long the first frame takes to appear.
 | `Sources/Shared/RainConfig.swift` | Options, fonts and versions (from `js/config.js`) |
 | `Sources/Shared/Shaders.metal` | All shaders (from `shaders/glsl/`) |
 | `Sources/Shared/Renderer.swift` | The render pipeline (from `js/regl/`) |
+| `Sources/Shared/RainMetalView.swift` | The view the rain is drawn in, and when it draws |
+| `Sources/Shared/RainSettings.swift` | Saving and loading the options |
 | `Sources/Shared/SettingsView.swift` | The settings panel |
+| `Sources/Shared/CameraCapture.swift` | The camera, for the mirror effect |
+| `Sources/Shared/Support.swift` | Logging and other small shared pieces |
 | `Sources/Saver/` | The `ScreenSaverView` and its options sheet |
 | `Sources/Preview/` | The preview app and snapshot tool |
+| `Tests/` | The tests |
 | `Resources/Assets/` | Glyph and texture images from the original |
