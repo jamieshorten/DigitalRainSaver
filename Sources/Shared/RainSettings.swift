@@ -7,6 +7,10 @@ import Foundation
 final class RainSettings: ObservableObject {
 	static let defaultsKey = "RainConfig"
 	static let didSaveNotification = Notification.Name("DigitalRainSettingsDidSave")
+	/// Posted to other processes as well. It carries nothing: receivers read the settings
+	/// themselves. (A sandboxed process, like the one that hosts screen savers, may only
+	/// post distributed notifications that carry nothing.)
+	static let didSaveDistributedNotification = Notification.Name("com.jamieshorten.DigitalRainSaver.settingsDidSave")
 
 	@Published var config: RainConfig
 
@@ -44,6 +48,7 @@ final class RainSettings: ObservableObject {
 		}
 		removeImportedImages(except: config.backgroundImagePath)
 		NotificationCenter.default.post(name: RainSettings.didSaveNotification, object: nil)
+		DistributedNotificationCenter.default().postNotificationName(RainSettings.didSaveDistributedNotification, object: nil, userInfo: nil, deliverImmediately: true)
 	}
 
 	/// Abandons unsaved changes, going back to what was last saved.

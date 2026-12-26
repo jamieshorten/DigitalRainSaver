@@ -124,6 +124,18 @@ struct RenderTests {
 		#expect(try resized == render(.preset(.classic), frames: 90))
 	}
 
+	/// A screen saver that has stopped gives its large textures back. It must draw the same
+	/// picture when it starts again.
+	@Test func releasingRenderTargetsChangesNothing() throws {
+		for config in [RainConfig.preset(.classic), .preset(.trinity), config(.classic) { $0.bloomSize = 0 }] {
+			let renderer = try RainRenderer(config: config)
+			_ = renderer.snapshot(width: RenderTests.width, height: RenderTests.height, frames: 30)
+			renderer.releaseRenderTargets()
+			let resumed = try pixels(renderer.snapshot(width: RenderTests.width, height: RenderTests.height, frames: 90))
+			#expect(try resumed == render(config, frames: 90))
+		}
+	}
+
 	// MARK: Values that used to crash, hang or go black
 
 	@Test func extremeSettingsStillRender() throws {
