@@ -657,19 +657,23 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		return RainRenderer.makeTexture(device: device, rgba: pixels, width: size, height: size)
 	}
 
-	/// Port of makePalette in palettePass.js: the color sequence becomes a 1D gradient texture
-	/// that glyph brightness is mapped to.
 	private func makePalette(_ stops: [PaletteStop]) -> MTLTexture {
-		let size = RainRenderer.paletteSize
+		RainRenderer.makeTexture(device: device, colors: RainRenderer.paletteColors(stops, size: RainRenderer.paletteSize))
+	}
+
+	/// Port of makePalette in palettePass.js: the color sequence becomes a 1D gradient that
+	/// glyph brightness is mapped to. Returns `size` colors, or none if there are no stops.
+	static func paletteColors(_ stops: [PaletteStop], size: Int) -> [RainColor] {
+		guard size > 0 else { return [] }
 		struct Entry {
 			var rgb: RainColor
 			var index: Int
 		}
 		// Sort the gradient, capping the ends
 		var entries = stops.sorted { $0.at < $1.at }.map {
-			Entry(rgb: $0.color, index: Int((max(min(1, $0.at), 0) * Double(size - 1)).rounded(.down)))
+			Entry(rgb: $0.color, index: Int(($0.at.clamped(to: 0...1) * Double(size - 1)).rounded(.down)))
 		}
-		guard let first = entries.first, let last = entries.last else { return blackTexture }
+		guard let first = entries.first, let last = entries.last else { return [] }
 		entries.insert(Entry(rgb: first.rgb, index: 0), at: 0)
 		entries.append(Entry(rgb: last.rgb, index: size - 1))
 
@@ -690,7 +694,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 				}
 			}
 		}
-		return RainRenderer.makeTexture(device: device, colors: colors)
+		return colors
 	}
 
 	private static func makeTexture(device: MTLDevice, colors: [RainColor]) -> MTLTexture {
