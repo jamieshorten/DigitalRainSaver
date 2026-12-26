@@ -5,6 +5,7 @@
 //
 //   DigitalRainPreview --snapshot out.png [--version trinity] [--frames 300] [--size 1600x1000]
 //                      [--json '{"effect":"pride","numColumns":60}']
+//                      [--display-length 597]   (the display's longer side in mm, for glyph sizing)
 //
 // or measure how long the GPU takes to draw a frame, with the same options:
 //
@@ -74,6 +75,11 @@ private func runSnapshot(arguments: [String]) -> Int32 {
 
 	// Start from the version's preset, then overlay any options given as JSON
 	var config = RainConfig.preset(version)
+	var displayLength: Double?
+	if let text = value("--display-length") {
+		guard let length = Double(text), length > 0 else { return fail("--display-length needs the display's longer side in millimetres") }
+		displayLength = length
+	}
 	if let json = value("--json") {
 		do {
 			let base = try JSONSerialization.jsonObject(with: JSONEncoder().encode(config)) as? [String: Any] ?? [:]
@@ -104,6 +110,8 @@ private func runSnapshot(arguments: [String]) -> Int32 {
 			// loading the textures happens here
 			let start = CACurrentMediaTime()
 			let renderer = try RainRenderer(config: config)
+		renderer.displayLength = displayLength
+			renderer.displayLength = displayLength
 			_ = renderer.benchmark(width: 64, height: 40, frames: 1, warmUp: 0)
 			print(String(format: "%.1f ms to the first frame", (CACurrentMediaTime() - start) * 1000))
 			let again = CACurrentMediaTime()
@@ -121,6 +129,7 @@ private func runSnapshot(arguments: [String]) -> Int32 {
 
 	do {
 		let renderer = try RainRenderer(config: config)
+		renderer.displayLength = displayLength
 		guard let image = renderer.snapshot(width: size[0], height: size[1], frames: frames) else {
 			return fail("Rendering failed")
 		}

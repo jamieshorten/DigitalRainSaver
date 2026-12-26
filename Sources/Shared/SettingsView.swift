@@ -258,6 +258,11 @@ struct SettingsPanel: View {
 		Section("Glyphs") {
 			PickerRow(label: "Font", selection: config.font, options: RainFont.allCases, title: \.displayName, help: "The set of glyphs to draw")
 			IntSliderRow(label: "Columns", value: config.numColumns, range: 10...250, help: "The number of columns (and rows) of glyphs")
+				.disabled(settings.config.matchGlyphSize)
+			Toggle("Same glyph size on every display", isOn: config.matchGlyphSize)
+				.help("Work out the number of columns from the size of each display, so that glyphs are as large on one as on another")
+			SliderRow(label: "Glyph width (mm)", value: config.glyphSize, range: 2...20, help: "How wide a glyph is on the display itself, in millimetres")
+				.disabled(!settings.config.matchGlyphSize)
 			Toggle("Mirror glyphs", isOn: config.glyphFlip)
 				.help("Reflect each glyph left to right")
 			Picker("Rotation", selection: rotationBinding) {

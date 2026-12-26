@@ -138,6 +138,16 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 
 	// Resources derived from the configuration
 	private var configDirty = true
+
+	/// The longer side, in millimetres, of the display this rain is shown on (or stands
+	/// for, when it is drawn small). Used when glyphs are to be the same size on every display.
+	var displayLength: Double? {
+		didSet {
+			if displayLength != oldValue {
+				configDirty = true
+			}
+		}
+	}
 	private var appliedConfig: RainConfig?
 	private var imageCache: [String: MTLTexture] = [:]
 	private var glyphMSDF: MTLTexture
@@ -717,7 +727,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		let old = appliedConfig
 		appliedConfig = c
 
-		let rows = c.numColumns.clamped(to: 1...1024)
+		let rows = c.columns(displayLength: displayLength)
 		let columns = Int((Double(rows) * effectiveDensity(c)).rounded(.down)).clamped(to: 1...4096)
 		if columns != gridColumns || rows != gridRows {
 			gridColumns = columns

@@ -9,6 +9,7 @@ import SwiftUI
 final class RainMetalView: MTKView {
 	private var renderer: RainRenderer?
 	private let occlusionObservers = NotificationObservers()
+	private let screenObservers = NotificationObservers()
 	/// Whether the window has said that none of it can be seen.
 	private var isOccluded = false
 
@@ -70,7 +71,16 @@ final class RainMetalView: MTKView {
 		// process that hosts screen savers among them) never report, and drawing needlessly
 		// is a far smaller fault than showing a black rectangle.
 		isOccluded = false
+		screenObservers.removeAll()
 		if let window {
+			// Glyphs can be sized to the display, so follow the window from one to another
+			screenObservers.add(NSWindow.didChangeScreenNotification, object: window) { [weak self] in
+				self?.updateDisplayLength()
+			}
+			screenObservers.add(NSApplication.didChangeScreenParametersNotification) { [weak self] in
+				self?.updateDisplayLength()
+			}
+			updateDisplayLength()
 			occlusionObservers.add(NSWindow.didChangeOcclusionStateNotification, object: window) { [weak self, weak window] in
 				guard let self, let window, window === self.window else { return }
 				self.isOccluded = !window.occlusionState.contains(.visible)
@@ -78,6 +88,14 @@ final class RainMetalView: MTKView {
 			}
 		}
 		updatePaused()
+	}
+
+	/// However small this view is, it stands for the whole display it is on: the thumbnail
+	/// in System Settings and the preview beside the options show what the full screen will.
+	private func updateDisplayLength() {
+		if let screen = window?.screen {
+			renderer?.displayLength = screen.longSideMillimetres
+		}
 	}
 
 	private func updatePaused() {
@@ -96,6 +114,32 @@ final class RainMetalView: MTKView {
 		let point = convert(event.locationInWindow, from: nil)
 		let y = isFlipped ? bounds.height - point.y : point.y
 		renderer?.addClick(x: Float(point.x / bounds.width), y: Float(y / bounds.height))
+	}
+}
+
+enum DisplayMetrics {
+	/// Used for a display that doesn't say how large it is (some projectors and televisions
+	/// don't). About 109 points to the inch, typical of a desktop monitor.
+	static let fallbackPointsPerMillimetre = 4.3
+
+	/// The longer side of a display in millimetres, given the size it reports and its size
+	/// in points.
+	static func longSide(reportedMillimetres: CGSize, points: CGSize) -> Double {
+		let reported = max(reportedMillimetres.width, reportedMillimetres.height)
+		if reported.isFinite, reported > 0 {
+			return reported
+		}
+		return max(points.width, points.height) / fallbackPointsPerMillimetre
+	}
+}
+
+extension NSScreen {
+	var longSideMillimetres: Double {
+		var reported = CGSize.zero
+		if let number = deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber {
+			reported = CGDisplayScreenSize(number.uint32Value)
+		}
+		return DisplayMetrics.longSide(reportedMillimetres: reported, points: frame.size)
 	}
 }
 
