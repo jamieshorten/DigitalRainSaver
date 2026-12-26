@@ -51,20 +51,37 @@ Both include a settings panel covering the original's options, with a live previ
 
 ![The classic version with the CRT effect on](docs/crt.png)
 
-- **Versions**: Classic, 3D, Megacity, Neomatrixology, Operator, Nightmare, Paradise,
-  Resurrections, Trinity, Morpheus, Bugs, Palimpsest and Twilight. Choosing one resets every
-  option to that version's values, which you can then adjust.
-- **Glyphs**: font, column count, flip, rotation, aspect ratio, spacing, edge crop, surface textures.
-- **Motion**: animation, fall and cycle speeds, raindrop length, brightness decay, slant,
-  frame rate, intro, looping.
-- **Color**: palette (editable gradient), pride / trans pride / custom stripes, image, mirror and
-  debug effects; background, cursor and glint colors and intensities.
-- **Glow**: bloom strength, size and threshold; brightness, contrast and dither.
-- **3D & effects**: volumetric mode, forward speed, density, isometric view, polar layout,
-  thunder, ripples.
-- **Rendering**: resolution scale, half float buffers.
-- **CRT monitor** (an addition, see below): screen curvature, scanlines, phosphor mask, color
-  fringing, vignette and flicker, with an overall intensity.
+- **Style** (the original's "versions"): Classic, 3D, Megacity, Neomatrixology, Operator,
+  Nightmare, Paradise, Resurrections, Trinity, Morpheus, Bugs, Palimpsest and Twilight. Choosing
+  one sets every option to that style's values, which you can then adjust. It asks first if that
+  would lose changes you have made.
+- **Glyphs**: font, column count, mirroring, rotation, aspect ratio, edge crop, surface textures.
+- **Motion**: animation, fall and glyph change speeds, raindrop length, fade speed, slant,
+  frame rate, intro, looping (experimental, as it is unfinished in the original).
+- **Color**: the color mode (the original's "effect") is a palette (an editable gradient),
+  pride / trans pride / custom stripes, an image, a mirror or the debug view; plus background,
+  cursor and glint colors.
+- **Glow**: glow (bloom) strength, quality and threshold; brightness, contrast and dithering.
+- **Effects**: 3D rain with its approach speed, density, spacing and isometric view; the arc
+  (polar) layout; thunder; ripples.
+- **Display**: resolution scale, 16-bit color, and the **CRT monitor** effect (an addition, see
+  below): screen curve, scanlines, phosphor stripes, color fringing, vignette and flicker, with
+  an overall strength.
+
+Some options have plainer names here than in the original. Where they differ:
+
+| Here | Original |
+| --- | --- |
+| Style | `version` |
+| Color mode | `effect` |
+| Glyph change speed, Frames between changes | `cycleSpeed`, `cycleFrameSkip` |
+| Fade speed | `brightnessDecay` |
+| Separate cursor color, Show glints | `isolateCursor`, `isolateGlint` |
+| Glow strength, quality, threshold | `bloomStrength`, `bloomSize`, `highPassThreshold` |
+| Fixed brightness and its cutoff | `brightnessOverride`, `brightnessThreshold` |
+| 3D rain, Approach speed | `volumetric`, `forwardSpeed` |
+| Arc across the screen | `isPolar` |
+| 16-bit color | `useHalfFloat` |
 
 ## Building and installing
 
@@ -75,6 +92,7 @@ build says the Metal Toolchain is missing, run `xcodebuild -downloadComponent Me
 ```sh
 make install   # builds the saver and copies it to ~/Library/Screen Savers
 make run       # builds and opens the preview app
+make test      # runs the tests (about 15 seconds; uses the GPU)
 ```
 
 Then choose **Digital Rain** in System Settings › Screen Saver, and click **Options…** to
@@ -108,8 +126,19 @@ compare against the original:
   generated color wash instead of the original's default picture.
 - **The mirror effect's camera and click ripples only work in the preview app.** macOS doesn't
   let screen savers use the camera, and any click dismisses a screen saver.
+- **Choosing another color mode only whitens colors you haven't changed.** In the original,
+  picking an effect makes the cursor and glint white. Here that applies only while they still
+  have the style's own values; a color you chose yourself is kept.
+- **Glyph rotation is offered in quarter turns**, the only angles at which the glyphs look right.
+- **Thunder respects accessibility settings.** It is left out while Reduce Motion or Dim
+  Flashing Lights is on, and it never flashes more often than it does at normal animation speed.
+- **Values are kept within safe ranges.** The original accepts any number in its URL; here a
+  value that would break the picture is brought back into range.
+- **Time winds back every four hours.** Shader time is a 32-bit float, so the original's motion
+  grows coarse after a day or so. Here the clock is reset instead; the rain rearranges itself
+  for a moment and carries on.
 - **There is a CRT monitor effect, which the original does not have.** It is an optional last
-  step (under Rendering) that shows the finished picture as if on a cathode ray tube, and it
+  step (under Display) that shows the finished picture as if on a cathode ray tube, and it
   works with every version and effect. It is off by default.
 - **The simulation always runs at 60 steps per second**, so it behaves the same on 120 Hz displays.
 - **Left out**: the renderer choice (WebGL / WebGPU), `suppressWarnings` and the other

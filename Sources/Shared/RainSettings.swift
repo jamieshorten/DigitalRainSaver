@@ -7,6 +7,10 @@ import Foundation
 final class RainSettings: ObservableObject {
 	static let defaultsKey = "RainConfig"
 	static let didSaveNotification = Notification.Name("DigitalRainSettingsDidSave")
+	/// Posted to other processes as well. It carries nothing: receivers read the settings
+	/// themselves. (A sandboxed process, like the one that hosts screen savers, may only
+	/// post distributed notifications that carry nothing.)
+	static let didSaveDistributedNotification = Notification.Name("com.jamieshorten.DigitalRainSaver.settingsDidSave")
 
 	@Published var config: RainConfig
 
@@ -44,6 +48,7 @@ final class RainSettings: ObservableObject {
 		}
 		removeImportedImages(except: config.backgroundImagePath)
 		NotificationCenter.default.post(name: RainSettings.didSaveNotification, object: nil)
+		DistributedNotificationCenter.default().postNotificationName(RainSettings.didSaveDistributedNotification, object: nil, userInfo: nil, deliverImmediately: true)
 	}
 
 	/// Abandons unsaved changes, going back to what was last saved.
@@ -61,6 +66,48 @@ final class RainSettings: ObservableObject {
 		config = preset
 	}
 
+	/// Whether anything has been changed from the chosen version's own values.
+	var isModified: Bool {
+		var preset = RainConfig.preset(config.version)
+		preset.backgroundImagePath = config.backgroundImagePath
+		preset.crt = config.crt
+		return config != preset
+	}
+
+	/// Changes how the rain is colored.
+	///
+	/// In the original, choosing anything but the palette also makes the cursor and glint
+	/// white, which suits those effects, and that is mirrored here. A color that has been
+	/// chosen by hand is left alone, though: only values still at their defaults follow.
+	func apply(effect: RainEffect) {
+		let old = config.effect
+		guard effect != old else { return }
+		config.effect = effect
+		guard (effect == .palette) != (old == .palette) else { return }
+
+		let preset = RainConfig.preset(config.version)
+		var plain = preset
+		plain.applyEffectDefaults()
+		let (from, to) = effect == .palette ? (plain, preset) : (preset, plain)
+		if config.cursorColor == from.cursorColor {
+			config.cursorColor = to.cursorColor
+		}
+		if config.cursorIntensity == from.cursorIntensity {
+			config.cursorIntensity = to.cursorIntensity
+		}
+		if config.glintColor == from.glintColor {
+			config.glintColor = to.glintColor
+		}
+	}
+
+	/// The name of the picture an imported background image was copied from.
+	static func imageName(forPath path: String) -> String {
+		let name = URL(fileURLWithPath: path).lastPathComponent
+		let marker = imagePrefix.count + UUID().uuidString.count + 1
+		guard name.hasPrefix(imagePrefix), name.count > marker else { return name }
+		return String(name.dropFirst(marker))
+	}
+
 	/// Copies an image into this app's own storage and uses it for the "image" effect.
 	/// (A sandboxed screen saver host can't keep access to a file elsewhere on disk.)
 	///
@@ -72,7 +119,8 @@ final class RainSettings: ObservableObject {
 		let fileManager = FileManager.default
 		do {
 			try fileManager.createDirectory(at: imageFolder, withIntermediateDirectories: true)
-			let destination = imageFolder.appendingPathComponent("\(RainSettings.imagePrefix)\(UUID().uuidString).\(url.pathExtension)")
+			// The original name is kept at the end, so that it can be shown in the settings
+			let destination = imageFolder.appendingPathComponent("\(RainSettings.imagePrefix)\(UUID().uuidString)-\(url.lastPathComponent)")
 			try fileManager.copyItem(at: url, to: destination)
 			config.backgroundImagePath = destination.path
 			return true

@@ -300,7 +300,9 @@ static float getThunder(constant Uniforms &u, float simTime, float2 screenPos) {
 		return 0.0;
 	}
 
-	float thunderTime = simTime * 0.5;
+	// Not part of the original: however fast the animation is set to run, lightning flashes
+	// no more often than it does at normal speed.
+	float thunderTime = u.time * clamp(u.animationSpeed, -1.0, 1.0) * 0.5;
 	float thunder = 1.0 - fract(wobble(thunderTime));
 	if (u.loops) {
 		thunder = 1.0 - fract(thunderTime + 0.3);

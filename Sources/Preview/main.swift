@@ -27,7 +27,7 @@ struct PreviewApp: App {
 						.frame(maxWidth: .infinity, alignment: .leading)
 						.padding(12)
 				}
-				.frame(minWidth: 500, idealWidth: 520, maxWidth: 640)
+				.frame(minWidth: 500, idealWidth: 500, maxWidth: 560)
 			}
 			.frame(minWidth: 1000, minHeight: 560)
 			.onChange(of: settings.config) {

@@ -7,6 +7,9 @@ import SwiftUI
 /// A view that shows the digital rain. Used by the screen saver, the settings preview and the preview app.
 final class RainMetalView: MTKView {
 	private var renderer: RainRenderer?
+	private var occlusionObserver: NSObjectProtocol?
+	/// Whether the window has said that none of it can be seen.
+	private var isOccluded = false
 
 	var config: RainConfig {
 		didSet { renderer?.config = config }
@@ -14,6 +17,13 @@ final class RainMetalView: MTKView {
 
 	/// Whether clicks make ripples in the mirror effect.
 	var handlesClicks = false
+
+	/// Whether the owner of this view wants the rain drawn. Even then it is only drawn while
+	/// the view is in a window that can be seen: there is no point animating, or keeping the
+	/// camera on, for a window that is covered up, minimized or on another desktop.
+	var isRenderingEnabled = true {
+		didSet { updatePaused() }
+	}
 
 	init(frame: CGRect, config: RainConfig) {
 		self.config = config
@@ -34,7 +44,13 @@ final class RainMetalView: MTKView {
 			delegate = renderer
 		} catch {
 			NSLog("Digital Rain: could not start renderer: %@", String(describing: error))
-			isPaused = true
+		}
+		updatePaused()
+	}
+
+	deinit {
+		if let occlusionObserver {
+			NotificationCenter.default.removeObserver(occlusionObserver)
 		}
 	}
 
@@ -45,6 +61,39 @@ final class RainMetalView: MTKView {
 
 	func restart() {
 		renderer?.restart()
+	}
+
+	/// Frees the large textures used for drawing. They are made again when drawing resumes.
+	func releaseRenderTargets() {
+		renderer?.releaseRenderTargets()
+	}
+
+	override func viewDidMoveToWindow() {
+		super.viewDidMoveToWindow()
+		if let occlusionObserver {
+			NotificationCenter.default.removeObserver(occlusionObserver)
+			self.occlusionObserver = nil
+		}
+		// Until a window says otherwise, assume it can be seen. Some windows (those of the
+		// process that hosts screen savers among them) never report, and drawing needlessly
+		// is a far smaller fault than showing a black rectangle.
+		isOccluded = false
+		if let window {
+			occlusionObserver = NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main) { [weak self] notification in
+				guard let self, let window = notification.object as? NSWindow else { return }
+				self.isOccluded = !window.occlusionState.contains(.visible)
+				self.updatePaused()
+			}
+		}
+		updatePaused()
+	}
+
+	private func updatePaused() {
+		let shouldRender = renderer != nil && isRenderingEnabled && window != nil && !isOccluded
+		if isPaused == shouldRender {
+			isPaused = !shouldRender
+		}
+		renderer?.setActive(shouldRender)
 	}
 
 	override func mouseDown(with event: NSEvent) {
@@ -76,6 +125,6 @@ struct RainPreview: NSViewRepresentable {
 	}
 
 	static func dismantleNSView(_ view: RainMetalView, coordinator: ()) {
-		view.isPaused = true
+		view.isRenderingEnabled = false
 	}
 }

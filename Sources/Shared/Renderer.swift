@@ -4,6 +4,7 @@
 
 import Foundation
 import Metal
+import MediaAccessibility
 import MetalKit
 import QuartzCore
 import simd
@@ -132,6 +133,10 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	private var stripeTexture: MTLTexture
 	private var backgroundTexture: MTLTexture
 	private var camera: CameraCapture?
+	private var cameraAspectRatio: Float = 1
+	private var isActive = true
+	private var reducesFlashing = RainRenderer.isFlashingReduced
+	private var accessibilityObservers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
 
 	// The simulation's state. These "compute" textures hold the properties of the cells in the
 	// grid, and take turns being the source and destination of a "compute" shader. They are
@@ -199,6 +204,30 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		backgroundTexture = blackTexture
 
 		super.init()
+
+		// Follow the accessibility settings as they change
+		let update: @Sendable (Notification) -> Void = { [weak self] _ in
+			MainActor.assumeIsolated {
+				self?.reducesFlashing = RainRenderer.isFlashingReduced
+			}
+		}
+		let workspace = NSWorkspace.shared.notificationCenter
+		accessibilityObservers = [
+			(workspace, workspace.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main, using: update)),
+			(.default, NotificationCenter.default.addObserver(forName: kMADimFlashingLightsChangedNotification as NSNotification.Name, object: nil, queue: .main, using: update)),
+		]
+	}
+
+	deinit {
+		for observer in accessibilityObservers {
+			observer.center.removeObserver(observer.token)
+		}
+	}
+
+	/// Whether the person has asked macOS for less motion or dimmer flashing lights. The
+	/// thunder effect, which flashes much of the screen, is left out while they have.
+	static var isFlashingReduced: Bool {
+		NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || MADimFlashingLightsEnabled()
 	}
 
 	// MARK: - Public API
@@ -206,6 +235,28 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 	/// Restarts the simulation from the beginning (which replays the intro, if it is enabled).
 	func restart() {
 		needsSimulationReset = true
+	}
+
+	/// Tells the renderer whether its picture is being shown. While it isn't, the camera is
+	/// switched off.
+	func setActive(_ active: Bool) {
+		guard active != isActive else { return }
+		isActive = active
+		camera?.setRunning(active)
+	}
+
+	/// Frees the screen-sized textures, which are by far the largest thing the renderer
+	/// holds (well over 100 MB on a large display). They are made again when next needed.
+	func releaseRenderTargets() {
+		targetWidth = 0
+		targetHeight = 0
+		targetFormat = .invalid
+		rainOutput = nil
+		bloomOutput = nil
+		effectOutput = nil
+		highPassPyramid = []
+		hBlurPyramid = []
+		vBlurPyramid = []
 	}
 
 	/// Registers a click for the mirror effect. Coordinates are 0...1, origin at the bottom left.
@@ -419,7 +470,15 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 			extraTexture = backgroundTexture
 		case .mirror:
 			fragment = "mirrorFragment"
-			extraTexture = camera?.texture ?? blackTexture
+			if let frame = camera?.frame {
+				extraTexture = frame.texture
+				cameraAspectRatio = frame.aspectRatio
+				// Keep the camera's picture alive until the GPU has finished reading it
+				let backing = frame.backing
+				commandBuffer.addCompletedHandler { _ in _ = backing }
+			} else {
+				extraTexture = blackTexture
+			}
 		}
 		guard let p = pipeline(fragment, format: targetFormat) else { return rainOutput }
 		fullscreenPass(commandBuffer, target: effectOutput, pipeline: p, textures: [rainOutput, bloom, extraTexture], uniforms: &uniforms)
@@ -533,7 +592,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		u.glintIntensity = Float(c.glintIntensity)
 		u.msdfPxRange = 4
 		u.aspectRatio = aspectRatio
-		u.cameraAspectRatio = camera?.aspectRatio ?? 1
+		u.cameraAspectRatio = cameraAspectRatio
 		u.rippleType = c.rippleType.shaderValue
 		u.hasBaseTexture = c.baseTexture != .none ? 1 : 0
 		u.hasGlintTexture = c.glintTexture != .none ? 1 : 0
@@ -544,7 +603,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		u.isolateGlint = c.isolateGlint ? 1 : 0
 		u.loops = c.loops ? 1 : 0
 		u.skipIntro = c.skipIntro ? 1 : 0
-		u.hasThunder = c.hasThunder ? 1 : 0
+		u.hasThunder = c.hasThunder && !reducesFlashing ? 1 : 0
 		return u
 	}
 
@@ -602,6 +661,7 @@ final class RainRenderer: NSObject, MTKViewDelegate {
 		if c.useCamera && c.effect == .mirror {
 			if camera == nil {
 				camera = CameraCapture(device: device)
+				camera?.setRunning(isActive)
 			}
 		} else {
 			camera = nil

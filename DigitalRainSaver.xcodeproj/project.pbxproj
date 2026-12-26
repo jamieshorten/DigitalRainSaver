@@ -30,6 +30,7 @@
 		38B4F73C7BF53568DD4B3331 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = EA5F94CA40969D425F6F6996 /* thumbnail.png */; };
 		3F394E28BB2F07D5AFBDB3E3 /* gtarg_tenretniolleh_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */; };
 		4803C6E3C648BAB12B4E1110 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371D8D9BA91293D34AFDF021 /* Renderer.swift */; };
+		502398A6319C7A667D938137 /* RainMetalViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 142FC17A2261B85398FE0F05 /* RainMetalViewTests.swift */; };
 		508D65D43F4510C99FD6B644 /* thumbnail@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 3647374A897D133B1D0FE2BA /* thumbnail@2x.png */; };
 		50CD2FD3D66E464D4C73D505 /* resurrections_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = DDE076799CBA1D41DA0713E0 /* resurrections_msdf.png */; };
 		53AE8110585B7A176E6D09FC /* DigitalRainSaverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3133F2CF832094A8A18E0ABB /* DigitalRainSaverView.swift */; };
@@ -113,6 +114,7 @@
 /* Begin PBXFileReference section */
 		0650C4E7AA59F789388E6177 /* coptic_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = coptic_msdf.png; sourceTree = "<group>"; };
 		0D79C916863DB687ADE2A3A3 /* metal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = metal.png; sourceTree = "<group>"; };
+		142FC17A2261B85398FE0F05 /* RainMetalViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainMetalViewTests.swift; sourceTree = "<group>"; };
 		1B994377381C29A3F775BC8F /* SaverBundleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaverBundleTests.swift; sourceTree = "<group>"; };
 		1C1847018F765A7531B6095E /* megacity_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = megacity_msdf.png; sourceTree = "<group>"; };
 		21F83CAFCB83F73E5A9DE70D /* gtarg_alientext_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gtarg_alientext_msdf.png; sourceTree = "<group>"; };
@@ -192,6 +194,7 @@
 			children = (
 				811E7CD6987E3F42F2E173FB /* ConfigTests.swift */,
 				2E0A730981A70BA89F2BBC2A /* PaletteAndMathTests.swift */,
+				142FC17A2261B85398FE0F05 /* RainMetalViewTests.swift */,
 				8E8F553DEC6C5422A8151EF1 /* RenderTests.swift */,
 				1B994377381C29A3F775BC8F /* SaverBundleTests.swift */,
 				688BA79A712D6B00E24D1221 /* SettingsTests.swift */,
@@ -499,6 +502,7 @@
 				B19B6F631BD423D9EF50A579 /* PaletteAndMathTests.swift in Sources */,
 				2DB9FA4D011422161826EE9F /* RainConfig.swift in Sources */,
 				70B9C4E508D01389C51A95F9 /* RainMetalView.swift in Sources */,
+				502398A6319C7A667D938137 /* RainMetalViewTests.swift in Sources */,
 				CD6526F99C4A55D6AE7FB889 /* RainSettings.swift in Sources */,
 				DE897EE5BB799D5564DAA7A4 /* RenderTests.swift in Sources */,
 				4803C6E3C648BAB12B4E1110 /* Renderer.swift in Sources */,
