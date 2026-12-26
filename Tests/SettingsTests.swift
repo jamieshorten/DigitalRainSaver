@@ -100,6 +100,69 @@ import Testing
 		#expect(settings.config.numColumns == 44)
 	}
 
+	@Test func knowsWhetherAStyleHasBeenChanged() throws {
+		let settings = try Sandbox().settings()
+		#expect(!settings.isModified)
+		settings.config.crt.enabled = true
+		settings.config.backgroundImagePath = "/tmp/picture.png"
+		#expect(!settings.isModified, "these are not part of a style")
+		settings.config.numColumns += 1
+		#expect(settings.isModified)
+		settings.apply(version: .trinity)
+		#expect(!settings.isModified)
+	}
+
+	// MARK: Color mode
+
+	@Test func otherColorModesMakeTheCursorWhite() throws {
+		let settings = try Sandbox().settings()
+		settings.apply(version: .operator_)
+		let preset = RainConfig.preset(.operator_)
+
+		settings.apply(effect: .pride)
+		#expect(settings.config.effect == .pride)
+		#expect(settings.config.cursorColor == .white)
+		#expect(settings.config.cursorIntensity == 2)
+		#expect(settings.config.glintColor == .white)
+
+		// Moving between two of them changes nothing more
+		settings.config.cursorIntensity = 4
+		settings.apply(effect: .mirror)
+		#expect(settings.config.cursorIntensity == 4)
+
+		// Back to the palette: what was left alone returns to the style's values
+		settings.config.cursorIntensity = 2
+		settings.apply(effect: .palette)
+		#expect(settings.config.cursorColor == preset.cursorColor)
+		#expect(settings.config.cursorIntensity == preset.cursorIntensity)
+		#expect(settings.config.glintColor == preset.glintColor)
+	}
+
+	/// Colors chosen by hand used to be overwritten whenever the color mode changed.
+	@Test func colorsChosenByHandSurviveAChangeOfColorMode() throws {
+		let settings = try Sandbox().settings()
+		let mine = RainColor(0.9, 0.1, 0.6)
+		settings.config.cursorColor = mine
+		settings.config.glintColor = mine
+
+		settings.apply(effect: .image)
+		#expect(settings.config.cursorColor == mine)
+		#expect(settings.config.glintColor == mine)
+
+		settings.apply(effect: .palette)
+		#expect(settings.config.cursorColor == mine)
+		#expect(settings.config.glintColor == mine)
+	}
+
+	@Test func importedImagesKeepTheirName() throws {
+		let sandbox = try Sandbox()
+		let settings = sandbox.settings()
+		settings.importBackgroundImage(from: try sandbox.picture("My holiday - beach.png"))
+		let path = try #require(settings.config.backgroundImagePath)
+		#expect(RainSettings.imageName(forPath: path) == "My holiday - beach.png")
+		#expect(RainSettings.imageName(forPath: "/somewhere/else.jpg") == "else.jpg")
+	}
+
 	// MARK: Background images
 
 	@Test func importCopiesThePicture() throws {

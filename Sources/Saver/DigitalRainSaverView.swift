@@ -208,8 +208,11 @@ final class SettingsSheetController {
 
 	init(defaults: UserDefaults) {
 		settings = RainSettings(defaults: defaults)
-		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 940, height: 600), styleMask: [.titled], backing: .buffered, defer: true)
+		// A sheet has no title bar. The title is still set, because VoiceOver reads it.
+		window = NSWindow(contentRect: NSRect(origin: .zero, size: SettingsSheet.size), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: true)
 		window.title = "Digital Rain Options"
+		window.titleVisibility = .hidden
+		window.titlebarAppearsTransparent = true
 		window.isReleasedWhenClosed = false
 		window.contentView = NSHostingView(rootView: SettingsSheet(
 			settings: settings,
