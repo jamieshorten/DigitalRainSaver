@@ -7,6 +7,8 @@
 //                      [--json '{"effect":"pride","numColumns":60}']
 //                      [--display-length 597]   (the display's longer side in mm, for glyph sizing)
 //
+// Started with --screen-saver, it opens straight into the full-screen preview.
+//
 // or measure how long the GPU takes to draw a frame, with the same options:
 //
 //   DigitalRainPreview --benchmark [--size 6016x3384] ...
@@ -24,6 +26,15 @@ struct PreviewApp: App {
 			HSplitView {
 				RainPreview(config: settings.config, handlesClicks: true)
 					.frame(minWidth: 480, maxWidth: .infinity, minHeight: 400, maxHeight: .infinity)
+					.overlay(alignment: .bottomTrailing) {
+						Button {
+							ScreenSaverPreview.shared.show(config: settings.config)
+						} label: {
+							Label("Preview on All Displays", systemImage: "arrow.up.left.and.arrow.down.right")
+						}
+						.help("Show the rain as the screen saver will, on every display (⇧⌘F)")
+						.padding(12)
+					}
 					.layoutPriority(1)
 				VStack(spacing: 0) {
 					SettingsPanel(settings: settings)
@@ -37,6 +48,20 @@ struct PreviewApp: App {
 			.frame(minWidth: 1000, minHeight: 560)
 			.onChange(of: settings.config) {
 				settings.save()
+			}
+			.onAppear {
+				if CommandLine.arguments.contains("--screen-saver") {
+					ScreenSaverPreview.shared.show(config: settings.config)
+				}
+			}
+		}
+		.commands {
+			CommandGroup(before: .toolbar) {
+				Button("Preview on All Displays") {
+					ScreenSaverPreview.shared.show(config: settings.config)
+				}
+				.keyboardShortcut("f", modifiers: [.shift, .command])
+				Divider()
 			}
 		}
 	}

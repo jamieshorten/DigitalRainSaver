@@ -46,7 +46,8 @@ texture images in `Resources/Assets` are copied unmodified from the original (at
 
 - **Digital Rain.saver** — the screen saver.
 - **Digital Rain Preview.app** — the same rain in a window beside its settings, for trying
-  things out without installing anything.
+  things out without installing anything. **Preview on All Displays** (⇧⌘F, or the button
+  on the rain) shows it as the screen saver will, covering every display, until you press a key.
 
 Both include a settings panel covering the original's options, with a live preview:
 

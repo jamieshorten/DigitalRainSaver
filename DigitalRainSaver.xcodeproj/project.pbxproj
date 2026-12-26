@@ -29,6 +29,7 @@
 		32F29AFF09D90009C7578179 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 54BC69E54FF29A1532EC18FC /* MetalKit.framework */; };
 		36EF976EF5E93CB66F5D72A5 /* gtarg_tenretniolleh_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */; };
 		38B4F73C7BF53568DD4B3331 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = EA5F94CA40969D425F6F6996 /* thumbnail.png */; };
+		394D6A7D318AF78ED4A3F234 /* ScreenSaverPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1754B2A88603D9950F9F2251 /* ScreenSaverPreview.swift */; };
 		3D617B82CDC1C6C13AE4FD8C /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7949723DC385CED46C1C59 /* Support.swift */; };
 		3F394E28BB2F07D5AFBDB3E3 /* gtarg_tenretniolleh_msdf.png in Resources */ = {isa = PBXBuildFile; fileRef = 918612F9D644B6D85A962D6A /* gtarg_tenretniolleh_msdf.png */; };
 		4803C6E3C648BAB12B4E1110 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371D8D9BA91293D34AFDF021 /* Renderer.swift */; };
@@ -120,6 +121,7 @@
 		0650C4E7AA59F789388E6177 /* coptic_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = coptic_msdf.png; sourceTree = "<group>"; };
 		0D79C916863DB687ADE2A3A3 /* metal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = metal.png; sourceTree = "<group>"; };
 		142FC17A2261B85398FE0F05 /* RainMetalViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainMetalViewTests.swift; sourceTree = "<group>"; };
+		1754B2A88603D9950F9F2251 /* ScreenSaverPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSaverPreview.swift; sourceTree = "<group>"; };
 		1B994377381C29A3F775BC8F /* SaverBundleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaverBundleTests.swift; sourceTree = "<group>"; };
 		1C1847018F765A7531B6095E /* megacity_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = megacity_msdf.png; sourceTree = "<group>"; };
 		21F83CAFCB83F73E5A9DE70D /* gtarg_alientext_msdf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gtarg_alientext_msdf.png; sourceTree = "<group>"; };
@@ -263,6 +265,7 @@
 			children = (
 				39A396D2F89F590EC24BB949 /* Info.plist */,
 				6C865C8BBEFA358C40EBADA7 /* main.swift */,
+				1754B2A88603D9950F9F2251 /* ScreenSaverPreview.swift */,
 			);
 			path = Preview;
 			sourceTree = "<group>";
@@ -537,6 +540,7 @@
 				7AA7E5B5C07B180E5E658B85 /* RainMetalView.swift in Sources */,
 				B382D19CE76700ADE710636D /* RainSettings.swift in Sources */,
 				C07A901C2B37B9972FA2A4CC /* Renderer.swift in Sources */,
+				394D6A7D318AF78ED4A3F234 /* ScreenSaverPreview.swift in Sources */,
 				92D8E7FE08C5FC4559830A92 /* SettingsView.swift in Sources */,
 				E6D94591A072D2E745BEA7BD /* Shaders.metal in Sources */,
 				94E32805571F5817854A931A /* Support.swift in Sources */,
