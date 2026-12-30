@@ -48,4 +48,21 @@ struct RainMetalViewTests {
 		NotificationCenter.default.post(name: NSWindow.didChangeOcclusionStateNotification, object: first)
 		#expect(!view.isPaused)
 	}
+
+	/// The screen saver's host can leave the layer with a scale of zero, and a layer like
+	/// that is never shown: the screen stayed black while the rain was drawn unseen.
+	@Test func layerTakesItsScaleFromTheWindow() throws {
+		let view = RainMetalView(frame: NSRect(x: 0, y: 0, width: 320, height: 200), config: .preset(.classic))
+		let layer = try #require(view.layer)
+		layer.contentsScale = 0
+
+		let window = makeWindow()
+		window.contentView?.addSubview(view)
+		#expect(window.backingScaleFactor > 0)
+		#expect(layer.contentsScale == window.backingScaleFactor)
+
+		layer.contentsScale = 0
+		view.viewDidChangeBackingProperties()
+		#expect(layer.contentsScale == window.backingScaleFactor)
+	}
 }
