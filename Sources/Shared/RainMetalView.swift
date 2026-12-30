@@ -76,11 +76,14 @@ final class RainMetalView: MTKView {
 			// Glyphs can be sized to the display, so follow the window from one to another
 			screenObservers.add(NSWindow.didChangeScreenNotification, object: window) { [weak self] in
 				self?.updateDisplayLength()
+				self?.updateContentsScale()
 			}
 			screenObservers.add(NSApplication.didChangeScreenParametersNotification) { [weak self] in
 				self?.updateDisplayLength()
+				self?.updateContentsScale()
 			}
 			updateDisplayLength()
+			updateContentsScale()
 			occlusionObservers.add(NSWindow.didChangeOcclusionStateNotification, object: window) { [weak self, weak window] in
 				guard let self, let window, window === self.window else { return }
 				self.isOccluded = !window.occlusionState.contains(.visible)
@@ -88,6 +91,24 @@ final class RainMetalView: MTKView {
 			}
 		}
 		updatePaused()
+	}
+
+	override func viewDidChangeBackingProperties() {
+		super.viewDidChangeBackingProperties()
+		updateContentsScale()
+	}
+
+	/// Gives the layer the window's scale (2 on a Retina display).
+	///
+	/// `MTKView` normally sees to this itself. In the process that hosts screen savers it
+	/// can be left at zero: the view is made before that process knows about any display,
+	/// and joining a window there doesn't count as a change of scale. The frames are still
+	/// drawn at the right size, but a layer with a scale of zero is never put on screen,
+	/// so all that shows is the black behind it.
+	private func updateContentsScale() {
+		guard let layer, let scale = window?.backingScaleFactor, scale > 0, layer.contentsScale != scale else { return }
+		Logger.rain.notice("layer scale \(layer.contentsScale, privacy: .public) -> \(scale, privacy: .public)")
+		layer.contentsScale = scale
 	}
 
 	/// However small this view is, it stands for the whole display it is on: the thumbnail
